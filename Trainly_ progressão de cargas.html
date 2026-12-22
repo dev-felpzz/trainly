@@ -1,255 +1,256 @@
 <!doctype html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Trainly: progressão de cargas</title>
-<meta name="claude:search" content="Aplicativo de musculação em uma tela: cadastro de exercícios e PRs, registro de séries com RIR, cronômetro de descanso, sugestão de carga por progressão dupla e histórico. Visual escuro com azul.">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-*{box-sizing:border-box}
-body{margin:0;background:#1a1a1a;color:#f7f7f7;font:15px/1.4 Montserrat,system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){main{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
-section{background:#0a1f44;border-radius:14px;padding:14px;min-width:0}
-h2{font-size:1rem;margin:0 0 8px}
-button,input,select{font:inherit;color:inherit;background:#1a1a1a;border:1px solid #2b4470;border-radius:8px;padding:9px;min-height:42px}
-button{font-weight:600;cursor:pointer}.p{background:#0067d4;border-color:#0067d4}
-input,select{width:100%;min-width:0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>select{flex:1;width:auto}
-#time{font-size:4rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
-#timer{text-align:center}#timer .row{justify-content:center}#timer input[type=number]{width:90px}#timer input[type=checkbox],.ck input{width:auto;min-height:0}
-.done{background:#0067d4!important}
-.big{font-size:2.2rem;font-weight:700}
-.set{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:10px 0;border-top:1px solid #2b4470}
-.set>b,.set>label.ck{grid-column:span 2;align-self:center}
-label{font-size:.75rem;display:block}
-progress{width:100%;accent-color:#0067d4}
-dialog{background:#0a1f44;color:inherit;border:1px solid #2b4470;border-radius:14px;width:min(460px,94vw)}
-dialog::backdrop{background:#000b}
-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.w{grid-column:1/-1}
-.h{border-top:1px solid #2b4470;padding:8px 0}.bar{height:6px;background:#0067d4;border-radius:3px}
-[hidden]{display:none!important}
-body{background:#000}
-main{display:block;max-width:760px;margin:12px auto;border:1px solid #262626;border-radius:20px;padding:6px 14px 14px}
-@media(max-width:780px){main{margin:8px}}
-section{background:none;border-radius:0;padding:14px 0}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-weight:700;text-transform:uppercase}
-.pill{font:600 .75rem Montserrat,sans-serif;font-style:normal;border-radius:99px;padding:4px 10px;background:#1c1c1c;border:0;min-height:30px}
-.pill.on{background:#0a1f44!important;color:#4da3ff}
-button,input,select{background:#1c1c1c;border-color:#2a2a2a}.p{background:#0067d4;color:#fff;border-color:#0067d4}
-#time{font-size:2rem}#timer h2,.cap{font-size:.75rem;text-transform:uppercase;font-weight:400;margin:0}
-#timer.done{background:#0a1f44!important}#timer details{margin-top:8px;font-size:.8rem}
-#info .big{font-size:1.8rem}#info .big small{font-size:.8rem;font-weight:400;margin-left:8px}
-#log{border-block:1px solid #222}
-.set{display:block;padding:0;border:0}.set summary{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:40px;cursor:pointer}
-.set summary b{font-size:1rem}.set summary button{justify-self:end}
-.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:10px}.fields .ck{grid-column:1/-1}
-#ana{padding:18px 12px}#ana .cap{color:#4da3ff;font-weight:600}
-dialog{background:#111;border-color:#2a2a2a}progress,.bar{accent-color:#4da3ff}.bar{background:#4da3ff}
-#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#tabs button{padding:8px 2px;font-size:.8rem;min-width:0}
-[aria-pressed=true]{background:#0a1f44!important;color:#4da3ff!important;border-color:#4da3ff!important}
-#list{list-style:none;padding:0;margin:10px 0 0}#list button{width:100%;text-align:left;margin-top:4px;font-weight:400}#list small{display:block;opacity:.7}
-header,#timer h2{display:none}summary{cursor:pointer;padding:6px 0}section{padding:10px 0}#info{text-align:center}
-.fields select{width:100%}.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:4px 0 2px}.bars i{flex:1;background:#0067d4;border-radius:4px 4px 0 0;font:600 .65rem Montserrat,sans-serif;text-align:center;overflow:hidden;min-width:0}
-table{width:100%;border-collapse:collapse;font-size:.75rem}td,th{padding:4px 2px;border-bottom:1px solid #222;text-align:left}.pr{color:#ffa044}textarea{width:100%;background:#1c1c1c;color:inherit}
-@media(prefers-reduced-motion:no-preference){button,.bars i{transition:background .2s,height .3s}}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Trainly: progressão de cargas</title>
+    <meta name="claude:search"
+        content="Aplicativo de musculação em uma tela: cadastro de exercícios e PRs, registro de séries com RIR, cronômetro de descanso, sugestão de carga por progressão dupla e histórico. Visual escuro com azul.">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<main>
-<header><span>Progress Lift</span><span class="pill" id="st"></span></header>
-<section id="timer">
- <h2>Descanso</h2>
- <div id="time" role="timer">01:30</div>
- <div class="row"><button class="p" id="go">Iniciar</button><button id="rst">Reiniciar</button>
- </div><details><summary>Ajustes</summary><div class="row"><label>Descanso (s)<input type="number" id="rest" min="10" max="900" step="5"></label>
- <label class="ck"><input type="checkbox" id="auto"> Auto após série</label><label class="ck"><input type="checkbox" id="rec"> Descanso recomendado</label></div></details>
-</section>
-<section><nav id="tabs" aria-label="Treino"></nav><details id="exs"><summary id="ls"></summary><ol id="list"></ol></details></section>
-<section id="info"></section>
-<section id="log"></section>
-<section id="ana"></section>
-<section id="hist"></section>
-<section id="week"></section>
-<section><details><summary>Backup</summary><div class="row"><button id="exp">Exportar</button><button id="imp">Importar</button><button id="undo">Restaurar cópia anterior</button></div><input type="file" id="file" accept=".json,application/json" hidden><textarea id="raw" rows="4" hidden readonly aria-label="Backup"></textarea><p id="msg" role="status"></p></details></section>
-<p class="full" id="err" role="alert"></p>
-</main>
-<dialog id="dlg"><form id="f" method="dialog">
- <h2 class="w" id="dt"></h2>
- <label>PR (kg)<input name="prw" type="number" step="any" min="0.5" required></label>
- <label>Reps no PR<input name="prr" type="number" min="1" max="20" required></label>
- <label class="w">Carga habitual (kg, opcional)<input name="hab" type="number" step="any" min="0.5"></label>
- <button type="button" id="cancel">Cancelar</button><button class="p">Salvar</button>
-</form></dialog>
-<script>
-const $=s=>document.querySelector(s),KEY='trainly-prog';
-let S={db:{},old:[],day:'Push',pos:{},rest:90,auto:true,end:0,left:0,rec:true},canSave=true;
-const BAK=KEY+'-bak',isN=(v,a,b)=>typeof v=='number'&&v>=a&&v<=b;
-const okSet=c=>c&&isN(c.w,0,1000)&&isN(c.r,0,100)&&isN(c.rir,0,10)&&['a','p','e',undefined].includes(c.t);
-const okEx=x=>x&&x.pr&&isN(x.pr.w,.1,1000)&&isN(x.pr.r,1,100)&&Array.isArray(x.cur)&&x.cur.every(okSet)&&Array.isArray(x.hist)&&x.hist.every(h=>isN(h.date,0,4e12)&&isN(h.top,0,1000)&&Array.isArray(h.sets)&&h.sets.every(okSet));
-const valid=o=>o&&typeof o=='object'&&(o.db||o.ex)&&Object.values(o.db||{}).every(x=>okEx(x)&&isN(x.w,0,1000)&&Array.isArray(x.tg)&&x.tg.every(t=>isN(t,0,100)))&&[...(o.old||[]),...(o.ex||[])].every(okEx);
-const read=k=>{try{const o=JSON.parse(localStorage.getItem(k));return o&&valid(o)?o:null}catch(e){return null}};
-try{const raw=localStorage.getItem(KEY),o=read(KEY)||read(BAK);if(raw&&!read(KEY))localStorage.setItem(KEY+'-corrompido',raw);if(o)Object.assign(S,o)}catch(e){canSave=false}
-const snap=()=>{try{const v=localStorage.getItem(KEY);v&&localStorage.setItem(BAK,v)}catch(e){}};
-navigator.storage?.persist?.();
-function save(){try{if(!canSave)throw 0;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('#err').textContent='Sem armazenamento: os dados serão perdidos ao fechar.'}}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const num=v=>+(+v).toFixed(2), e1=(w,r)=>w*(1+r/30), floor=(w,i)=>num(Math.max(i,Math.floor(w/i+1e-9)*i));
-const kg=(x,w)=>x.eq=='Halteres'?`${num(w)} kg por mão (${num(w*2)} kg total)`:`${num(w)} kg`;
-const D={
-sr:['Supino reto','Peito, tríceps','Barra',2.5,4,6,10],
-si:['Supino inclinado com halteres','Peito superior','Halteres',2,3,8,12],
-dh:['Desenvolvimento com halteres','Ombros','Halteres',2,3,8,12],
-pd:['Crucifixo na máquina','Peito','Máquina',2.5,3,10,15],
-el:['Elevação lateral','Deltoide lateral','Halteres',1,3,12,20],
-tp:['Tríceps na polia','Tríceps','Cabo',2.5,3,10,15],
-tf:['Tríceps francês na polia','Tríceps (cabeça longa)','Cabo',2.5,2,10,15],
-pf:['Puxada frontal','Dorsais, bíceps','Cabo',2.5,4,8,12],
-rc:['Remada curvada','Costas','Barra',2.5,3,6,10],
-rb:['Remada baixa','Costas médias','Cabo',2.5,3,8,12],
-ci:['Crucifixo inverso na máquina','Deltoide posterior','Máquina',2.5,3,12,20],
-rd:['Rosca direta','Bíceps','Barra',2,3,8,12],
-rm:['Rosca martelo','Braquial, antebraço','Halteres',1,3,10,15],
-rp:['Rosca de punho','Antebraços','Barra',1,2,12,20],
-ag:['Agachamento livre','Quadríceps, glúteos','Barra',2.5,4,6,10],
-tr:['Levantamento terra romeno','Posteriores, glúteos','Barra',2.5,3,8,10],
-lp:['Leg press','Quadríceps, glúteos','Máquina',5,3,10,15],
-ex:['Cadeira extensora','Quadríceps','Máquina',2.5,3,10,15],
-fl:['Mesa flexora','Posteriores','Máquina',2.5,3,10,15],
-ep:['Elevação pélvica','Glúteos','Barra',5,3,8,12],
-ab:['Agachamento búlgaro','Quadríceps, glúteos','Halteres',2,3,8,12],
-pe:['Panturrilha em pé','Gastrocnêmio','Máquina',5,4,10,15],
-ps:['Panturrilha sentado','Sóleo','Máquina',2.5,4,12,20]};
-const W={Push:'sr si dh pd el tp tf',Pull:'pf rc rb ci rd rm rp',Legs:'ag tr lp fl ex ep pe',Upper:'si rc dh pf el rd tp',Lower:'ag tr ab ex fl ps'};
-const def=id=>{const[name,group,eq,inc,n,lo,hi]=D[id];return{name,group,eq,inc,n,lo,hi,rir:1}};
-const ids=()=>W[S.day].split(' '),curId=()=>ids()[S.pos[S.day]||0];
-const cur=()=>S.db[curId()];
-/* migra o formato anterior sem descartar nada */
-if(S.ex){try{localStorage.setItem(KEY+'-v1',localStorage.getItem(KEY))}catch(e){}
- const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- for(const o of S.ex){const id=Object.keys(D).find(k=>norm(D[k][0])==norm(o.name)&&D[k][2]==o.eq);
-  if(!id||S.db[id]){S.old.push(o);continue}
-  const x={...o,...def(id),inc:o.inc};x.tg=Array.from({length:x.n},(_,i)=>Math.min(x.hi,Math.max(x.lo,o.tg[i]??x.lo)));
-  if(!x.cur.some(c=>c.done)||!x.cur.length)x.cur=x.tg.map(r=>({w:x.w,r,rir:2,ok:true,done:false}));
-  delete x.pend;S.db[id]=x}
- delete S.ex;delete S.sel;save()}
-const blank=x=>x.tg.map(r=>({w:x.w,r,rir:2,ok:true,done:false,t:'e'}));
-const eff=a=>a.filter(c=>(c.t||'e')=='e'&&c.w>0&&c.r>0);
-const best=a=>a.reduce((m,c)=>Math.max(m,e1(c.w,c.r)),0),reps=a=>a.reduce((m,c)=>m+c.r,0);
-const vol=(a,eq)=>Math.round(a.reduce((m,c)=>m+c.w*c.r,0)*(eq=='Halteres'?2:1));
-const rest=x=>x.lo<=6?180:x.lo<=8?120:x.lo>=12?60:90;
-const day=t=>new Date(t).toLocaleDateString('pt-BR');
-/* carga base: a mais repetida entre as que alcançam o mínimo; empate: a maior */
-function base(x,a){const ok=a.filter(c=>c.r>=x.lo),p=ok.length?ok:a,n=w=>p.filter(c=>c.w==w).length;return p.map(c=>c.w).sort((u,v)=>n(v)-n(u)||v-u)[0]}
+    <main>
+        <header><span>Progress Lift</span><span class="pill" id="st"></span></header>
+        <section id="timer">
+            <h2>Descanso</h2>
+            <div id="time" role="timer">01:30</div>
+            <div class="row"><button class="p" id="go">Iniciar</button><button id="rst">Reiniciar</button>
+            </div>
+            <details>
+                <summary>Ajustes</summary>
+                <div class="row"><label>Descanso (s)<input type="number" id="rest" min="10" max="900" step="5"></label>
+                    <label class="ck"><input type="checkbox" id="auto"> Auto após série</label><label class="ck"><input
+                            type="checkbox" id="rec"> Descanso recomendado</label>
+                </div>
+            </details>
+        </section>
+        <section>
+            <nav id="tabs" aria-label="Treino"></nav>
+            <details id="exs">
+                <summary id="ls"></summary>
+                <ol id="list"></ol>
+            </details>
+        </section>
+        <section id="info"></section>
+        <section id="log"></section>
+        <section id="ana"></section>
+        <section id="hist"></section>
+        <section id="week"></section>
+        <section>
+            <details>
+                <summary>Backup</summary>
+                <div class="row"><button id="exp">Exportar</button><button id="imp">Importar</button><button
+                        id="undo">Restaurar cópia anterior</button></div><input type="file" id="file"
+                    accept=".json,application/json" hidden><textarea id="raw" rows="4" hidden readonly
+                    aria-label="Backup"></textarea>
+                <p id="msg" role="status"></p>
+            </details>
+        </section>
+        <p class="full" id="err" role="alert"></p>
+    </main>
+    <dialog id="dlg">
+        <form id="f" method="dialog">
+            <h2 class="w" id="dt"></h2>
+            <label>PR (kg)<input name="prw" type="number" step="any" min="0.5" required></label>
+            <label>Reps no PR<input name="prr" type="number" min="1" max="20" required></label>
+            <label class="w">Carga habitual (kg, opcional)<input name="hab" type="number" step="any" min="0.5"></label>
+            <button type="button" id="cancel">Cancelar</button><button class="p">Salvar</button>
+        </form>
+    </dialog>
+    <script>
+        const $ = s => document.querySelector(s), KEY = 'trainly-prog';
+        let S = {db: {}, old: [], day: 'Push', pos: {}, rest: 90, auto: true, end: 0, left: 0, rec: true}, canSave = true;
+        const BAK = KEY + '-bak', isN = (v, a, b) => typeof v == 'number' && v >= a && v <= b;
+        const okSet = c => c && isN(c.w, 0, 1000) && isN(c.r, 0, 100) && isN(c.rir, 0, 10) && ['a', 'p', 'e', undefined].includes(c.t);
+        const okEx = x => x && x.pr && isN(x.pr.w, .1, 1000) && isN(x.pr.r, 1, 100) && Array.isArray(x.cur) && x.cur.every(okSet) && Array.isArray(x.hist) && x.hist.every(h => isN(h.date, 0, 4e12) && isN(h.top, 0, 1000) && Array.isArray(h.sets) && h.sets.every(okSet));
+        const valid = o => o && typeof o == 'object' && (o.db || o.ex) && Object.values(o.db || {}).every(x => okEx(x) && isN(x.w, 0, 1000) && Array.isArray(x.tg) && x.tg.every(t => isN(t, 0, 100))) && [...(o.old || []), ...(o.ex || [])].every(okEx);
+        const read = k => {try {const o = JSON.parse(localStorage.getItem(k)); return o && valid(o) ? o : null} catch (e) {return null} };
+        try {const raw = localStorage.getItem(KEY), o = read(KEY) || read(BAK); if (raw && !read(KEY)) localStorage.setItem(KEY + '-corrompido', raw); if (o) Object.assign(S, o)} catch (e) {canSave = false}
+        const snap = () => {try {const v = localStorage.getItem(KEY); v && localStorage.setItem(BAK, v)} catch (e) { } };
+        navigator.storage?.persist?.();
+        function save() {try {if (!canSave) throw 0; localStorage.setItem(KEY, JSON.stringify(S))} catch (e) {$('#err').textContent = 'Sem armazenamento: os dados serão perdidos ao fechar.'} }
+        const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+        const num = v => +(+v).toFixed(2), e1 = (w, r) => w * (1 + r / 30), floor = (w, i) => num(Math.max(i, Math.floor(w / i + 1e-9) * i));
+        const kg = (x, w) => x.eq == 'Halteres' ? `${num(w)} kg por mão (${num(w * 2)} kg total)` : `${num(w)} kg`;
+        const D = {
+            sr: ['Supino reto', 'Peito, tríceps', 'Barra', 2.5, 4, 6, 10],
+            si: ['Supino inclinado com halteres', 'Peito superior', 'Halteres', 2, 3, 8, 12],
+            dh: ['Desenvolvimento com halteres', 'Ombros', 'Halteres', 2, 3, 8, 12],
+            pd: ['Crucifixo na máquina', 'Peito', 'Máquina', 2.5, 3, 10, 15],
+            el: ['Elevação lateral', 'Deltoide lateral', 'Halteres', 1, 3, 12, 20],
+            tp: ['Tríceps na polia', 'Tríceps', 'Cabo', 2.5, 3, 10, 15],
+            tf: ['Tríceps francês na polia', 'Tríceps (cabeça longa)', 'Cabo', 2.5, 2, 10, 15],
+            pf: ['Puxada frontal', 'Dorsais, bíceps', 'Cabo', 2.5, 4, 8, 12],
+            rc: ['Remada curvada', 'Costas', 'Barra', 2.5, 3, 6, 10],
+            rb: ['Remada baixa', 'Costas médias', 'Cabo', 2.5, 3, 8, 12],
+            ci: ['Crucifixo inverso na máquina', 'Deltoide posterior', 'Máquina', 2.5, 3, 12, 20],
+            rd: ['Rosca direta', 'Bíceps', 'Barra', 2, 3, 8, 12],
+            rm: ['Rosca martelo', 'Braquial, antebraço', 'Halteres', 1, 3, 10, 15],
+            rp: ['Rosca de punho', 'Antebraços', 'Barra', 1, 2, 12, 20],
+            ag: ['Agachamento livre', 'Quadríceps, glúteos', 'Barra', 2.5, 4, 6, 10],
+            tr: ['Levantamento terra romeno', 'Posteriores, glúteos', 'Barra', 2.5, 3, 8, 10],
+            lp: ['Leg press', 'Quadríceps, glúteos', 'Máquina', 5, 3, 10, 15],
+            ex: ['Cadeira extensora', 'Quadríceps', 'Máquina', 2.5, 3, 10, 15],
+            fl: ['Mesa flexora', 'Posteriores', 'Máquina', 2.5, 3, 10, 15],
+            ep: ['Elevação pélvica', 'Glúteos', 'Barra', 5, 3, 8, 12],
+            ab: ['Agachamento búlgaro', 'Quadríceps, glúteos', 'Halteres', 2, 3, 8, 12],
+            pe: ['Panturrilha em pé', 'Gastrocnêmio', 'Máquina', 5, 4, 10, 15],
+            ps: ['Panturrilha sentado', 'Sóleo', 'Máquina', 2.5, 4, 12, 20]
+        };
+        const W = {Push: 'sr si dh pd el tp tf', Pull: 'pf rc rb ci rd rm rp', Legs: 'ag tr lp fl ex ep pe', Upper: 'si rc dh pf el rd tp', Lower: 'ag tr ab ex fl ps'};
+        const def = id => {const [name, group, eq, inc, n, lo, hi] = D[id]; return {name, group, eq, inc, n, lo, hi, rir: 1}};
+        const ids = () => W[S.day].split(' '), curId = () => ids()[S.pos[S.day] || 0];
+        const cur = () => S.db[curId()];
+        /* migra o formato anterior sem descartar nada */
+        if (S.ex) {
+            try {localStorage.setItem(KEY + '-v1', localStorage.getItem(KEY))} catch (e) { }
+            const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            for (const o of S.ex) {
+                const id = Object.keys(D).find(k => norm(D[k][0]) == norm(o.name) && D[k][2] == o.eq);
+                if (!id || S.db[id]) {S.old.push(o); continue}
+                const x = {...o, ...def(id), inc: o.inc}; x.tg = Array.from({length: x.n}, (_, i) => Math.min(x.hi, Math.max(x.lo, o.tg[i] ?? x.lo)));
+                if (!x.cur.some(c => c.done) || !x.cur.length) x.cur = x.tg.map(r => ({w: x.w, r, rir: 2, ok: true, done: false}));
+                delete x.pend; S.db[id] = x
+            }
+            delete S.ex; delete S.sel; save()
+        }
+        const blank = x => x.tg.map(r => ({w: x.w, r, rir: 2, ok: true, done: false, t: 'e'}));
+        const eff = a => a.filter(c => (c.t || 'e') == 'e' && c.w > 0 && c.r > 0);
+        const best = a => a.reduce((m, c) => Math.max(m, e1(c.w, c.r)), 0), reps = a => a.reduce((m, c) => m + c.r, 0);
+        const vol = (a, eq) => Math.round(a.reduce((m, c) => m + c.w * c.r, 0) * (eq == 'Halteres' ? 2 : 1));
+        const rest = x => x.lo <= 6 ? 180 : x.lo <= 8 ? 120 : x.lo >= 12 ? 60 : 90;
+        const day = t => new Date(t).toLocaleDateString('pt-BR');
+        /* carga base: a mais repetida entre as que alcançam o mínimo; empate: a maior */
+        function base(x, a) {const ok = a.filter(c => c.r >= x.lo), p = ok.length ? ok : a, n = w => p.filter(c => c.w == w).length; return p.map(c => c.w).sort((u, v) => n(v) - n(u) || v - u)[0]}
 
-/* progressão dupla */
-function suggest(x,all){
- const sets=eff(all),w=base(x,sets),top=sets.filter(c=>c.w==w),prev=x.hist.at(-1),pe=prev?eff(prev.sets):[];
- let note=new Set(sets.map(c=>c.w)).size>1?`Cargas diferentes: base ${w} kg. `:'';
- if(pe.length){const d=(best(sets)/best(pe)-1)*100;note+=`Força estimada ${d>=0?'+':''}${d.toFixed(1)}% e ${reps(sets)-reps(pe)>=0?'+':''}${reps(sets)-reps(pe)} reps vs. anterior. `}
- const out=(nw,tg,why)=>({w:nw,tg,why:note+why});
- if(top.length>=x.n&&top.every(c=>c.r>=x.hi&&c.ok&&c.rir>=x.rir))return out(num(w+x.inc),Array(x.n).fill(x.lo),`Aumentar: ${top.length} séries com ${x.hi}+ reps, boa execução e RIR ≥ ${x.rir}.`);
- const low=a=>a.length&&a.filter(c=>c.w==w)[0]?.r<x.lo;
- if(w>x.inc&&(top.every(c=>c.r<x.lo)||(low(top)&&low(pe))))return out(num(w-x.inc),Array(x.n).fill(x.lo),`Reduzir: abaixo de ${x.lo} reps.`);
- const tg=Array.from({length:x.n},(_,i)=>{const c=top[i];return c?Math.max(x.lo,Math.min(x.hi,c.r+(c.ok&&c.rir>0?1:0))):x.lo});
- return out(w,tg,top.length<x.n?`Manter: só ${top.length} de ${x.n} séries efetivas nesta carga.`:top.some(c=>!c.ok)?'Manter: corrigir a execução antes de progredir.':top.some(c=>c.rir<x.rir)?'Manter: esforço alto, consolidar antes do peso.':'Manter: somar repetições antes do peso.');
-}
-function history(x){
- const h=x.hist.filter(v=>eff(v.sets).length).slice(-10);
- const chart=(t,f)=>{const v=h.map(f),m=Math.max(...v,1);return`<p>${t}</p><div class="bars">${v.map((n,i)=>`<i style="height:${Math.max(12,n/m*100)}%" title="${day(h[i].date)}: ${n}">${n}</i>`).join('')}</div>`};
- if(!h.length)return'<p>Sem treinos registrados.</p>';
- const all=x.hist.flatMap(v=>eff(v.sets)),b=all.reduce((a,c)=>e1(c.w,c.r)>e1(a.w,a.r)?c:a);
- return`<p>Melhor desempenho: ${b.w} kg × ${b.r}</p>`+chart('Carga (kg)',v=>v.top)+chart('Repetições',v=>reps(eff(v.sets)))+chart('Volume (kg)',v=>vol(eff(v.sets),x.eq))+
- `<table><tr><th>Data<th>Séries efetivas<th>Volume</tr>${x.hist.slice().reverse().map(v=>`<tr><td>${day(v.date)}${v.pr?' <b class="pr">PR</b>':''}<td>${eff(v.sets).map(c=>c.w+'×'+c.r).join(', ')}<td>${vol(eff(v.sets),x.eq)}</tr>`).join('')}</table>`+
- (x.prs?.length?`<p>Histórico de PRs: ${x.prs.map(q=>`${q.w}×${q.r} (${day(q.date)})`).join(', ')}</p>`:'');
-}
-function weekly(){
- const now=Date.now(),W7=6048e5,wk=[0,0,0,0],days=new Set;let sets=0,prs=0;
- for(const x of [...Object.values(S.db),...S.old])for(const h of x.hist){const a=Math.floor((now-h.date)/W7);if(a<0||a>3)continue;const e=eff(h.sets);wk[3-a]+=vol(e,x.eq);if(!a){days.add(day(h.date));sets+=e.length;prs+=h.pr?1:0}}
- const m=Math.max(...wk,1);
- return`<details><summary>Resumo semanal</summary><p>Últimos 7 dias: ${days.size} dia(s), ${sets} séries efetivas, ${wk[3]} kg de volume, ${prs} PR(s).</p><p>Volume nas últimas 4 semanas (kg)</p><div class="bars">${wk.map(v=>`<i style="height:${Math.max(12,v/m*100)}%">${v}</i>`).join('')}</div></details>`;
-}
-const oldHtml=()=>S.old.length?'<details><summary>Exercícios anteriores</summary>'+S.old.map(o=>`<p><b>${esc(o.name)}</b>. PR ${o.pr.w} kg × ${o.pr.r}<br>${o.hist.map(h=>new Date(h.date).toLocaleDateString('pt-BR')+': '+h.sets.map(c=>c.r+'×'+c.w).join(', ')).join('<br>')}</p>`).join('')+'</details>':'';
-function render(){
- const openH=$('#hist details')?.open,openW=$('#week details')?.open;
- $('#week').innerHTML=weekly();if(openW)$('#week details').open=true;
- const x=cur(),d=def(curId());
- $('#tabs').innerHTML=Object.keys(W).map(k=>`<button data-day="${k}" aria-pressed="${k==S.day}">${k}</button>`).join('');
- $('#list').innerHTML=ids().map((id,i)=>{const y=S.db[id],e=y||def(id);return`<li><button data-pos="${i}" aria-pressed="${id==curId()}">${i+1}. ${e.name}${y&&y.cur.some(c=>c.done)?` (${y.cur.filter(c=>c.done).length}/${y.cur.length})`:''}</button></li>`}).join('');
- $('#ls').textContent=`Exercício ${ids().indexOf(curId())+1} de ${ids().length}`;
- $('#log').hidden=$('#ana').hidden=$('#hist').hidden=!x;
- const on=ids().some(id=>S.db[id]?.cur.some(c=>c.done));$('#st').textContent=on?'Treino ativo':'Aguardando';$('#st').classList.toggle('on',on);
- if(!x){$('#info').innerHTML=`<h2>${d.name}</h2><p>Informe o PR para calcular carga e metas.</p><button class="p" id="pr">Informar PR</button>`;
-  if(S.old.length){$('#hist').hidden=false;$('#hist').innerHTML=oldHtml()}return}
- const p=x.pend;
- const open=[...document.querySelectorAll('.set[open]')].map(d=>d.dataset.i),un=x.eq=='Halteres';
- $('#info').innerHTML=`<h2>${esc(x.name)}</h2><div class="big">${x.w} kg<small>${un?`por halter (${num(x.w*2)} kg total)`:'total'}</small></div>
- <p>${x.n} séries. Descanso ${rest(x)} s. RIR ${x.rir}+.<br>Próxima: ${x.tg.every(t=>t>=x.hi)?`subir para ${num(x.w+x.inc)} kg`:`somar reps até ${x.n}×${x.hi}, depois ${num(x.w+x.inc)} kg`}.</p><details><summary>Detalhes</summary><small>${esc(x.group)}. PR: ${x.pr.w} kg${un?' por halter':''} × ${x.pr.r} repetições. Faixa ${x.lo}–${x.hi}.</small><p><button id="pr">Atualizar PR</button></p></details>`;
- $('#log').innerHTML=''+x.cur.map((s,i)=>`<details class="set" data-i="${i}" ${open.includes(''+i)?'open':''}><summary><span>${{a:'Aquec.',p:'Aprox.',e:'Série'}[s.t||'e']} ${i+1}</span><b>${s.w} kg × ${(s.t||'e')=='e'?x.tg[x.cur.slice(0,i).filter(c=>(c.t||'e')=='e').length]??x.lo:s.r}</b><button class="pill ${s.done?'on':''}" data-done>${s.done?'Concluída':'Pendente'}</button></summary><div class="fields">
- <label class="ck">Tipo<select data-k="t">${[['a','Aquecimento'],['p','Aproximação'],['e','Efetiva']].map(o=>`<option value="${o[0]}" ${o[0]==(s.t||'e')?'selected':''}>${o[1]}</option>`).join('')}</select></label>
-  <label>Kg${un?'/halter':''}<input data-k="w" type="number" step="any" min="0" value="${s.w}"></label><label>Reps<input data-k="r" type="number" min="0" max="100" value="${s.r}"></label><label>RIR<input data-k="rir" type="number" min="0" max="10" value="${s.rir}"></label><label class="ck"><input type="checkbox" data-k="ok" ${s.ok?'checked':''}> Boa execução</label><button data-rm ${x.cur.length<2?'disabled':''}>Remover série</button></div></details>`).join('')+'<div class="row"><button id="more">Adicionar série</button><button class="p" id="fin">Finalizar exercício</button></div>';
- $('#ana').innerHTML=`<details><summary>Por que essa meta?</summary><small>${esc(x.why)}</small></details>
- ${p?`<h2>Próximo treino</h2><p>${esc(p.why)}</p><label>Carga (kg${un?' por halter':''})<input id="nw" type="number" step="any" min="0.5" value="${p.w}"></label><p>Metas: ${p.tg.join(' / ')}</p><div class="row"><button class="p" id="acc">Aceitar</button><button id="ign">Manter atual</button></div>`:''}`;
- $('#hist').innerHTML='<details><summary>Evolução</summary>'+history(x)+oldHtml()+'</details>';if(openH)$('#hist details').open=true;
-}
-$('#log').oninput=e=>{const k=e.target.dataset.k;if(!k)return;const s=cur().cur[e.target.closest('.set').dataset.i],max={w:1000,r:100,rir:10}[k];s[k]=k=='ok'?e.target.checked:k=='t'?e.target.value:Math.min(max,Math.max(0,+e.target.value||0));save()};
-$('#log').onchange=e=>{const k=e.target.dataset.k;if(k=='t')return render();if(k=='w'||k=='r'){const d=e.target.closest('.set'),c=cur().cur[d.dataset.i],b=d.querySelector('summary b');b.textContent=b.textContent.replace(/^[\d.]+ kg × \d+/,`${c.w} kg × ${(c.t||'e')=='e'?b.textContent.split('× ')[1]:c.r}`)}};
-$('#log').onclick=e=>{const x=cur(),t=e.target;
- if(t.hasAttribute('data-done')){e.preventDefault();const s=x.cur[t.closest('.set').dataset.i];if(!s.done&&!(s.w>0&&s.r>0))return void($('#err').textContent='Informe carga e reps.');s.done=!s.done;$('#err').textContent='';if(s.done&&S.auto)start(S.rec?((s.t||'e')=='e'?rest(x):60):S.rest)}
- else if(t.hasAttribute('data-rm')){if(x.cur.length<2)return;x.cur.splice(t.closest('.set').dataset.i,1)}
- else if(t.id=='more')x.cur.push({...x.cur.at(-1),done:false});
- else if(t.id=='fin'){const sets=x.cur.filter(c=>c.done&&c.w>0&&c.r>0).map(c=>({...c}));if(!eff(sets).length)return void($('#err').textContent='Conclua ao menos uma série efetiva.');
-  snap();let pr=false;for(const c of eff(sets))if(c.ok&&(c.w>x.pr.w||(c.w==x.pr.w&&c.r>x.pr.r))){x.pr={w:c.w,r:c.r};pr=true}
-  if(pr)(x.prs=x.prs||[]).push({...x.pr,date:Date.now()});
-  x.pend=suggest(x,sets);x.hist.push({date:Date.now(),sets,pr,top:base(x,eff(sets))});x.cur=blank(x);$('#err').textContent=''}
- else return;save();render()};
-$('#ana').onclick=e=>{const x=cur(),id=e.target.id;if(id!='acc'&&id!='ign')return;
- if(id=='acc'){const w=+$('#nw').value;if(!(w>0))return;x.w=w;x.tg=x.pend.tg;x.why=x.pend.why;x.cur=blank(x)}
- delete x.pend;save();render()};
-const F=$('#f'),el=F.elements;
-$('#tabs').onclick=e=>{const k=e.target.dataset.day;if(k){S.day=k;save();render()}};
-$('#list').onclick=e=>{const b=e.target.closest('button');if(b){$('#exs').open=false;S.pos[S.day]=+b.dataset.pos;save();render()}};
-$('#info').onclick=e=>{if(e.target.id!='pr')return;const x=cur();F.reset();$('#dt').textContent=def(curId()).name+(def(curId()).eq=='Halteres'?' (kg por halter)':' (kg)');
- if(x){el.prw.value=x.pr.w;el.prr.value=x.pr.r;el.hab.value=x.hab||''}$('#dlg').showModal()};
-$('#cancel').onclick=()=>$('#dlg').close();
-F.onsubmit=()=>{const id=curId(),old=S.db[id],x={hist:[],...def(id),...old,pr:{w:num(el.prw.value),r:+el.prr.value},hab:+el.hab.value};
- if(!old||old.pr.w!=x.pr.w||old.pr.r!=x.pr.r||(old.hab||0)!=x.hab){const max=e1(x.pr.w,x.pr.r);
-  /* habitual prevalece, limitado ao estimado para reps mínimas */
-  x.w=floor(x.hab?Math.min(x.hab,max/(1+x.lo/30)):max/(1+(x.lo+2)/30),x.inc);x.tg=Array(x.n).fill(x.lo);x.why='Carga inicial estimada (Epley) com margem.';x.cur=blank(x);delete x.pend;(x.prs=x.prs||[]).push({...x.pr,date:Date.now()})}
- snap();S.db[id]=x;save();render()};
+        /* progressão dupla */
+        function suggest(x, all) {
+            const sets = eff(all), w = base(x, sets), top = sets.filter(c => c.w == w), prev = x.hist.at(-1), pe = prev ? eff(prev.sets) : [];
+            let note = new Set(sets.map(c => c.w)).size > 1 ? `Cargas diferentes: base ${w} kg. ` : '';
+            if (pe.length) {const d = (best(sets) / best(pe) - 1) * 100; note += `Força estimada ${d >= 0 ? '+' : ''}${d.toFixed(1)}% e ${reps(sets) - reps(pe) >= 0 ? '+' : ''}${reps(sets) - reps(pe)} reps vs. anterior. `}
+            const out = (nw, tg, why) => ({w: nw, tg, why: note + why});
+            if (top.length >= x.n && top.every(c => c.r >= x.hi && c.ok && c.rir >= x.rir)) return out(num(w + x.inc), Array(x.n).fill(x.lo), `Aumentar: ${top.length} séries com ${x.hi}+ reps, boa execução e RIR ≥ ${x.rir}.`);
+            const low = a => a.length && a.filter(c => c.w == w)[0]?.r < x.lo;
+            if (w > x.inc && (top.every(c => c.r < x.lo) || (low(top) && low(pe)))) return out(num(w - x.inc), Array(x.n).fill(x.lo), `Reduzir: abaixo de ${x.lo} reps.`);
+            const tg = Array.from({length: x.n}, (_, i) => {const c = top[i]; return c ? Math.max(x.lo, Math.min(x.hi, c.r + (c.ok && c.rir > 0 ? 1 : 0))) : x.lo});
+            return out(w, tg, top.length < x.n ? `Manter: só ${top.length} de ${x.n} séries efetivas nesta carga.` : top.some(c => !c.ok) ? 'Manter: corrigir a execução antes de progredir.' : top.some(c => c.rir < x.rir) ? 'Manter: esforço alto, consolidar antes do peso.' : 'Manter: somar repetições antes do peso.');
+        }
+        function history(x) {
+            const h = x.hist.filter(v => eff(v.sets).length).slice(-10);
+            const chart = (t, f) => {const v = h.map(f), m = Math.max(...v, 1); return `<p>${t}</p><div class="bars">${v.map((n, i) => `<i style="height:${Math.max(12, n / m * 100)}%" title="${day(h[i].date)}: ${n}">${n}</i>`).join('')}</div>`};
+            if (!h.length) return '<p>Sem treinos registrados.</p>';
+            const all = x.hist.flatMap(v => eff(v.sets)), b = all.reduce((a, c) => e1(c.w, c.r) > e1(a.w, a.r) ? c : a);
+            return `<p>Melhor desempenho: ${b.w} kg × ${b.r}</p>` + chart('Carga (kg)', v => v.top) + chart('Repetições', v => reps(eff(v.sets))) + chart('Volume (kg)', v => vol(eff(v.sets), x.eq)) +
+                `<table><tr><th>Data<th>Séries efetivas<th>Volume</tr>${x.hist.slice().reverse().map(v => `<tr><td>${day(v.date)}${v.pr ? ' <b class="pr">PR</b>' : ''}<td>${eff(v.sets).map(c => c.w + '×' + c.r).join(', ')}<td>${vol(eff(v.sets), x.eq)}</tr>`).join('')}</table>` +
+                (x.prs?.length ? `<p>Histórico de PRs: ${x.prs.map(q => `${q.w}×${q.r} (${day(q.date)})`).join(', ')}</p>` : '');
+        }
+        function weekly() {
+            const now = Date.now(), W7 = 6048e5, wk = [0, 0, 0, 0], days = new Set; let sets = 0, prs = 0;
+            for (const x of [...Object.values(S.db), ...S.old]) for (const h of x.hist) {const a = Math.floor((now - h.date) / W7); if (a < 0 || a > 3) continue; const e = eff(h.sets); wk[3 - a] += vol(e, x.eq); if (!a) {days.add(day(h.date)); sets += e.length; prs += h.pr ? 1 : 0} }
+            const m = Math.max(...wk, 1);
+            return `<details><summary>Resumo semanal</summary><p>Últimos 7 dias: ${days.size} dia(s), ${sets} séries efetivas, ${wk[3]} kg de volume, ${prs} PR(s).</p><p>Volume nas últimas 4 semanas (kg)</p><div class="bars">${wk.map(v => `<i style="height:${Math.max(12, v / m * 100)}%">${v}</i>`).join('')}</div></details>`;
+        }
+        const oldHtml = () => S.old.length ? '<details><summary>Exercícios anteriores</summary>' + S.old.map(o => `<p><b>${esc(o.name)}</b>. PR ${o.pr.w} kg × ${o.pr.r}<br>${o.hist.map(h => new Date(h.date).toLocaleDateString('pt-BR') + ': ' + h.sets.map(c => c.r + '×' + c.w).join(', ')).join('<br>')}</p>`).join('') + '</details>' : '';
+        function render() {
+            const openH = $('#hist details')?.open, openW = $('#week details')?.open;
+            $('#week').innerHTML = weekly(); if (openW) $('#week details').open = true;
+            const x = cur(), d = def(curId());
+            $('#tabs').innerHTML = Object.keys(W).map(k => `<button data-day="${k}" aria-pressed="${k == S.day}">${k}</button>`).join('');
+            $('#list').innerHTML = ids().map((id, i) => {const y = S.db[id], e = y || def(id); return `<li><button data-pos="${i}" aria-pressed="${id == curId()}">${i + 1}. ${e.name}${y && y.cur.some(c => c.done) ? ` (${y.cur.filter(c => c.done).length}/${y.cur.length})` : ''}</button></li>`}).join('');
+            $('#ls').textContent = `Exercício ${ids().indexOf(curId()) + 1} de ${ids().length}`;
+            $('#log').hidden = $('#ana').hidden = $('#hist').hidden = !x;
+            const on = ids().some(id => S.db[id]?.cur.some(c => c.done)); $('#st').textContent = on ? 'Treino ativo' : 'Aguardando'; $('#st').classList.toggle('on', on);
+            if (!x) {
+                $('#info').innerHTML = `<h2>${d.name}</h2><p>Informe o PR para calcular carga e metas.</p><button class="p" id="pr">Informar PR</button>`;
+                if (S.old.length) {$('#hist').hidden = false; $('#hist').innerHTML = oldHtml()} return
+            }
+            const p = x.pend;
+            const open = [...document.querySelectorAll('.set[open]')].map(d => d.dataset.i), un = x.eq == 'Halteres';
+            $('#info').innerHTML = `<h2>${esc(x.name)}</h2><div class="big">${x.w} kg<small>${un ? `por halter (${num(x.w * 2)} kg total)` : 'total'}</small></div>
+ <p>${x.n} séries. Descanso ${rest(x)} s. RIR ${x.rir}+.<br>Próxima: ${x.tg.every(t => t >= x.hi) ? `subir para ${num(x.w + x.inc)} kg` : `somar reps até ${x.n}×${x.hi}, depois ${num(x.w + x.inc)} kg`}.</p><details><summary>Detalhes</summary><small>${esc(x.group)}. PR: ${x.pr.w} kg${un ? ' por halter' : ''} × ${x.pr.r} repetições. Faixa ${x.lo}–${x.hi}.</small><p><button id="pr">Atualizar PR</button></p></details>`;
+            $('#log').innerHTML = '' + x.cur.map((s, i) => `<details class="set" data-i="${i}" ${open.includes('' + i) ? 'open' : ''}><summary><span>${{a: 'Aquec.', p: 'Aprox.', e: 'Série'}[s.t || 'e']} ${i + 1}</span><b>${s.w} kg × ${(s.t || 'e') == 'e' ? x.tg[x.cur.slice(0, i).filter(c => (c.t || 'e') == 'e').length] ?? x.lo : s.r}</b><button class="pill ${s.done ? 'on' : ''}" data-done>${s.done ? 'Concluída' : 'Pendente'}</button></summary><div class="fields">
+ <label class="ck">Tipo<select data-k="t">${[['a', 'Aquecimento'], ['p', 'Aproximação'], ['e', 'Efetiva']].map(o => `<option value="${o[0]}" ${o[0] == (s.t || 'e') ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+  <label>Kg${un ? '/halter' : ''}<input data-k="w" type="number" step="any" min="0" value="${s.w}"></label><label>Reps<input data-k="r" type="number" min="0" max="100" value="${s.r}"></label><label>RIR<input data-k="rir" type="number" min="0" max="10" value="${s.rir}"></label><label class="ck"><input type="checkbox" data-k="ok" ${s.ok ? 'checked' : ''}> Boa execução</label><button data-rm ${x.cur.length < 2 ? 'disabled' : ''}>Remover série</button></div></details>`).join('') + '<div class="row"><button id="more">Adicionar série</button><button class="p" id="fin">Finalizar exercício</button></div>';
+            $('#ana').innerHTML = `<details><summary>Por que essa meta?</summary><small>${esc(x.why)}</small></details>
+ ${p ? `<h2>Próximo treino</h2><p>${esc(p.why)}</p><label>Carga (kg${un ? ' por halter' : ''})<input id="nw" type="number" step="any" min="0.5" value="${p.w}"></label><p>Metas: ${p.tg.join(' / ')}</p><div class="row"><button class="p" id="acc">Aceitar</button><button id="ign">Manter atual</button></div>` : ''}`;
+            $('#hist').innerHTML = '<details><summary>Evolução</summary>' + history(x) + oldHtml() + '</details>'; if (openH) $('#hist details').open = true;
+        }
+        $('#log').oninput = e => {const k = e.target.dataset.k; if (!k) return; const s = cur().cur[e.target.closest('.set').dataset.i], max = {w: 1000, r: 100, rir: 10}[k]; s[k] = k == 'ok' ? e.target.checked : k == 't' ? e.target.value : Math.min(max, Math.max(0, +e.target.value || 0)); save()};
+        $('#log').onchange = e => {const k = e.target.dataset.k; if (k == 't') return render(); if (k == 'w' || k == 'r') {const d = e.target.closest('.set'), c = cur().cur[d.dataset.i], b = d.querySelector('summary b'); b.textContent = b.textContent.replace(/^[\d.]+ kg × \d+/, `${c.w} kg × ${(c.t || 'e') == 'e' ? b.textContent.split('× ')[1] : c.r}`)} };
+        $('#log').onclick = e => {
+            const x = cur(), t = e.target;
+            if (t.hasAttribute('data-done')) {e.preventDefault(); const s = x.cur[t.closest('.set').dataset.i]; if (!s.done && !(s.w > 0 && s.r > 0)) return void ($('#err').textContent = 'Informe carga e reps.'); s.done = !s.done; $('#err').textContent = ''; if (s.done && S.auto) start(S.rec ? ((s.t || 'e') == 'e' ? rest(x) : 60) : S.rest)}
+            else if (t.hasAttribute('data-rm')) {if (x.cur.length < 2) return; x.cur.splice(t.closest('.set').dataset.i, 1)}
+            else if (t.id == 'more') x.cur.push({...x.cur.at(-1), done: false});
+            else if (t.id == 'fin') {
+                const sets = x.cur.filter(c => c.done && c.w > 0 && c.r > 0).map(c => ({...c})); if (!eff(sets).length) return void ($('#err').textContent = 'Conclua ao menos uma série efetiva.');
+                snap(); let pr = false; for (const c of eff(sets)) if (c.ok && (c.w > x.pr.w || (c.w == x.pr.w && c.r > x.pr.r))) {x.pr = {w: c.w, r: c.r}; pr = true}
+                if (pr) (x.prs = x.prs || []).push({...x.pr, date: Date.now()});
+                x.pend = suggest(x, sets); x.hist.push({date: Date.now(), sets, pr, top: base(x, eff(sets))}); x.cur = blank(x); $('#err').textContent = ''
+            }
+            else return; save(); render()
+        };
+        $('#ana').onclick = e => {
+            const x = cur(), id = e.target.id; if (id != 'acc' && id != 'ign') return;
+            if (id == 'acc') {const w = +$('#nw').value; if (!(w > 0)) return; x.w = w; x.tg = x.pend.tg; x.why = x.pend.why; x.cur = blank(x)}
+            delete x.pend; save(); render()
+        };
+        const F = $('#f'), el = F.elements;
+        $('#tabs').onclick = e => {const k = e.target.dataset.day; if (k) {S.day = k; save(); render()} };
+        $('#list').onclick = e => {const b = e.target.closest('button'); if (b) {$('#exs').open = false; S.pos[S.day] = +b.dataset.pos; save(); render()} };
+        $('#info').onclick = e => {
+            if (e.target.id != 'pr') return; const x = cur(); F.reset(); $('#dt').textContent = def(curId()).name + (def(curId()).eq == 'Halteres' ? ' (kg por halter)' : ' (kg)');
+            if (x) {el.prw.value = x.pr.w; el.prr.value = x.pr.r; el.hab.value = x.hab || ''} $('#dlg').showModal()
+        };
+        $('#cancel').onclick = () => $('#dlg').close();
+        F.onsubmit = () => {
+            const id = curId(), old = S.db[id], x = {hist: [], ...def(id), ...old, pr: {w: num(el.prw.value), r: +el.prr.value}, hab: +el.hab.value};
+            if (!old || old.pr.w != x.pr.w || old.pr.r != x.pr.r || (old.hab || 0) != x.hab) {
+                const max = e1(x.pr.w, x.pr.r);
+                /* habitual prevalece, limitado ao estimado para reps mínimas */
+                x.w = floor(x.hab ? Math.min(x.hab, max / (1 + x.lo / 30)) : max / (1 + (x.lo + 2) / 30), x.inc); x.tg = Array(x.n).fill(x.lo); x.why = 'Carga inicial estimada (Epley) com margem.'; x.cur = blank(x); delete x.pend; (x.prs = x.prs || []).push({...x.pr, date: Date.now()})
+            }
+            snap(); S.db[id] = x; save(); render()
+        };
 
-/* cronômetro baseado em timestamp; bipe pré-agendado toca em segundo plano */
-let ac,osc;
-function beep(sec){try{ac=ac||new AudioContext();ac.resume();mute();osc=ac.createOscillator();const g=ac.createGain(),t=ac.currentTime+sec;g.gain.setValueAtTime(0,ac.currentTime);for(let i=0;i<3;i++){g.gain.setValueAtTime(.3,t+i*.4);g.gain.setValueAtTime(0,t+i*.4+.25)}osc.frequency.value=880;osc.connect(g).connect(ac.destination);osc.start();osc.stop(t+1.3)}catch(e){}}
-function mute(){try{osc&&osc.stop()}catch(e){}}
-let lock;const wake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
-function start(sec){wake();S.end=Date.now()+sec*1000;S.left=0;beep(sec);save();tick()}
-function tick(){let s=S.end?Math.ceil((S.end-Date.now())/1000):(S.left||S.rest),over=false;
- if(S.end&&s<=0){lock?.release().catch(()=>{});S.end=0;S.left=0;over=true;s=0;save();navigator.vibrate&&navigator.vibrate([300,100,300])}
- const txt=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
- if(over||$('#time').dataset.over!='1'||S.end){$('#time').textContent=txt;$('#time').dataset.over=over?'1':'';}
- if(over)$('#timer').classList.add('done');else if(S.end)$('#timer').classList.remove('done');
- $('#go').textContent=S.end?'Pausar':'Iniciar';document.title=S.end?txt+' descanso':over?'Descanso terminado':document.title}
-$('#go').onclick=()=>{$('#time').dataset.over='';$('#timer').classList.remove('done');if(S.end){S.left=Math.max(1,Math.ceil((S.end-Date.now())/1000));S.end=0;mute();save();tick()}else start(S.left||S.rest)};
-$('#rst').onclick=()=>{S.end=0;S.left=0;mute();$('#time').dataset.over='';$('#timer').classList.remove('done');document.title='Trainly: progressão de cargas';save();tick()};
-$('#rest').value=S.rest;$('#auto').checked=S.auto;
-$('#rest').onchange=e=>{S.rec=$('#rec').checked=false;S.rest=Math.min(900,Math.max(10,+e.target.value||90));e.target.value=S.rest;S.left=0;save();tick()};
-$('#auto').onchange=e=>{S.auto=e.target.checked;save()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.end){wake();ac?.resume()}tick()});
-document.addEventListener('pointerdown',()=>{if(S.end&&!ac)beep(Math.max(0,(S.end-Date.now())/1000))});
-$('#rec').checked=S.rec;$('#rec').onchange=e=>{S.rec=e.target.checked;save()};
-/* backup */
-const msg=t=>$('#msg').textContent=t,apply=o=>{snap();localStorage.setItem(KEY,JSON.stringify(o));location.reload()};
-$('#exp').onclick=async()=>{const data=JSON.stringify(S),filename=`trainly-backup-${new Date().toISOString().slice(0,10)}.json`;
- $('#raw').value=data;$('#raw').hidden=false;
- try{const d=window.claude?.use&&await claude.use('downloads');if(d)await d.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click()}msg('Backup gerado. Se o arquivo não aparecer, copie o texto acima.')}catch(e){msg('Download cancelado ou bloqueado: copie o texto acima.')}};
-$('#imp').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;apply(o)}catch(x){msg('Arquivo inválido. Nada foi alterado.')}e.target.value=''};
-$('#undo').onclick=()=>{const o=read(BAK);if(o)apply(o);else msg('Sem cópia anterior.')};
-addEventListener('storage',e=>{const o=e.key==KEY&&read(KEY);if(o){S=o;render()}});setInterval(tick,250);
-render();tick();
-</script>
+        /* cronômetro baseado em timestamp; bipe pré-agendado toca em segundo plano */
+        let ac, osc;
+        function beep(sec) {try {ac = ac || new AudioContext(); ac.resume(); mute(); osc = ac.createOscillator(); const g = ac.createGain(), t = ac.currentTime + sec; g.gain.setValueAtTime(0, ac.currentTime); for (let i = 0; i < 3; i++) {g.gain.setValueAtTime(.3, t + i * .4); g.gain.setValueAtTime(0, t + i * .4 + .25)} osc.frequency.value = 880; osc.connect(g).connect(ac.destination); osc.start(); osc.stop(t + 1.3)} catch (e) { } }
+        function mute() {try {osc && osc.stop()} catch (e) { } }
+        let lock; const wake = async () => {try {lock = await navigator.wakeLock.request('screen')} catch (e) { } };
+        function start(sec) {wake(); S.end = Date.now() + sec * 1000; S.left = 0; beep(sec); save(); tick()}
+        function tick() {
+            let s = S.end ? Math.ceil((S.end - Date.now()) / 1000) : (S.left || S.rest), over = false;
+            if (S.end && s <= 0) {lock?.release().catch(() => { }); S.end = 0; S.left = 0; over = true; s = 0; save(); navigator.vibrate && navigator.vibrate([300, 100, 300])}
+            const txt = String(s / 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+            if (over || $('#time').dataset.over != '1' || S.end) {$('#time').textContent = txt; $('#time').dataset.over = over ? '1' : '';}
+            if (over) $('#timer').classList.add('done'); else if (S.end) $('#timer').classList.remove('done');
+            $('#go').textContent = S.end ? 'Pausar' : 'Iniciar'; document.title = S.end ? txt + ' descanso' : over ? 'Descanso terminado' : document.title
+        }
+        $('#go').onclick = () => {$('#time').dataset.over = ''; $('#timer').classList.remove('done'); if (S.end) {S.left = Math.max(1, Math.ceil((S.end - Date.now()) / 1000)); S.end = 0; mute(); save(); tick()} else start(S.left || S.rest)};
+        $('#rst').onclick = () => {S.end = 0; S.left = 0; mute(); $('#time').dataset.over = ''; $('#timer').classList.remove('done'); document.title = 'Trainly: progressão de cargas'; save(); tick()};
+        $('#rest').value = S.rest; $('#auto').checked = S.auto;
+        $('#rest').onchange = e => {S.rec = $('#rec').checked = false; S.rest = Math.min(900, Math.max(10, +e.target.value || 90)); e.target.value = S.rest; S.left = 0; save(); tick()};
+        $('#auto').onchange = e => {S.auto = e.target.checked; save()};
+        document.addEventListener('visibilitychange', () => {if (!document.hidden && S.end) {wake(); ac?.resume()} tick()});
+        document.addEventListener('pointerdown', () => {if (S.end && !ac) beep(Math.max(0, (S.end - Date.now()) / 1000))});
+        $('#rec').checked = S.rec; $('#rec').onchange = e => {S.rec = e.target.checked; save()};
+        /* backup */
+        const msg = t => $('#msg').textContent = t, apply = o => {snap(); localStorage.setItem(KEY, JSON.stringify(o)); location.reload()};
+        $('#exp').onclick = async () => {
+            const data = JSON.stringify(S), filename = `trainly-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            $('#raw').value = data; $('#raw').hidden = false;
+            try {const d = window.claude?.use && await claude.use('downloads'); if (d) await d.save({filename, data}); else {const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type: 'application/json'})); a.download = filename; a.click()} msg('Backup gerado. Se o arquivo não aparecer, copie o texto acima.')} catch (e) {msg('Download cancelado ou bloqueado: copie o texto acima.')}
+        };
+        $('#imp').onclick = () => $('#file').click();
+        $('#file').onchange = async e => {try {const o = JSON.parse(await e.target.files[0].text()); if (!valid(o)) throw 0; apply(o)} catch (x) {msg('Arquivo inválido. Nada foi alterado.')} e.target.value = ''};
+        $('#undo').onclick = () => {const o = read(BAK); if (o) apply(o); else msg('Sem cópia anterior.')};
+        addEventListener('storage', e => {const o = e.key == KEY && read(KEY); if (o) {S = o; render()} }); setInterval(tick, 250);
+        render(); tick();
+    </script>
 </body>
+
 </html>
