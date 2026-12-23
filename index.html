@@ -7,44 +7,83 @@
     <title>Trainly: progressão de cargas</title>
     <meta name="claude:search"
         content="Aplicativo de musculação em uma tela: cadastro de exercícios e PRs, registro de séries com RIR, cronômetro de descanso, sugestão de carga por progressão dupla e histórico. Visual escuro com azul.">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
-<<<<<<< HEAD
-    <link rel="stylesheet" href="style.css">
-=======
+    <link
+        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Montserrat:wght@400;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
->>>>>>> fafc15dcee78b7bdaba4d57c20613616bfcbc446
 </head>
 
 <body>
     <main>
         <header><span>Progress Lift</span><span class="pill" id="st"></span></header>
-        <section id="timer">
+        <nav id="views" aria-label="Seções"><button data-go="home">⌂<br>Início</button><button
+                data-go="treino">▤<br>Treinos</button><button data-go="evo">↗<br>Evolução</button><button
+                data-go="lib">◎<br>Exercícios</button><button data-go="dados">○<br>Perfil</button></nav>
+        <section data-v="home" id="home"></section>
+        <section data-v="treino" id="timer">
             <h2>Descanso</h2>
             <div id="time" role="timer">01:30</div>
-            <div class="row"><button class="p" id="go">Iniciar</button><button id="rst">Reiniciar</button>
+            <div class="row"><button class="p" id="go">Iniciar</button><button id="rst">Reiniciar</button><button
+                    onclick="document.getElementById('sh').showModal()">Criar atalho</button>
             </div>
             <details>
                 <summary>Ajustes</summary>
                 <div class="row"><label>Descanso (s)<input type="number" id="rest" min="10" max="900" step="5"></label>
                     <label class="ck"><input type="checkbox" id="auto"> Auto após série</label><label class="ck"><input
-                            type="checkbox" id="rec"> Descanso recomendado</label>
+                            type="checkbox" id="rec"> Descanso recomendado</label><label class="ck"><input
+                            type="checkbox" id="ios"> Usar timer do iPhone (atalho “Descanso”)</label>
                 </div>
             </details>
         </section>
-        <section>
+        <section data-v="treino">
             <nav id="tabs" aria-label="Treino"></nav>
             <details id="exs">
                 <summary id="ls"></summary>
                 <ol id="list"></ol>
             </details>
+            <p id="nx"></p><button id="fm" style="width:100%;margin-bottom:6px" aria-pressed="false">Modo
+                treino</button><button id="endw" style="width:100%">Finalizar treino</button>
+            <div class="row" style="margin-top:6px"><button id="xw" style="flex:1"></button><button id="last"
+                    style="flex:1">Importar treino passado</button></div>
+            <p id="wm" role="status"></p>
         </section>
-        <section id="info"></section>
-        <section id="log"></section>
-        <section id="ana"></section>
-        <section id="hist"></section>
-        <section id="week"></section>
-        <section>
+        <section id="next" data-v="treino" aria-live="polite"></section>
+        <section data-v="treino" id="info"></section>
+        <section data-v="treino" id="log"></section>
+        <section data-v="treino" id="ana"></section>
+        <section data-v="evo">
+            <h2>Calendário</h2>
+            <div class="row" style="justify-content:space-between"><button data-m="-1"
+                    aria-label="Mês anterior">‹</button><b id="mon"></b><button data-m="1"
+                    aria-label="Próximo mês">›</button></div>
+            <div id="cal"></div>
+            <p id="cs"></p>
+            <div id="cd"></div>
+        </section>
+        <section data-v="evo"><label>Exercício<select id="hx"></select></label>
+            <div id="hist"></div>
+        </section>
+        <section data-v="lib"><label>Pesquisar exercício<input id="q" type="search"></label>
+            <div id="lib"></div>
             <details>
+                <summary>Glossário</summary>
+                <p>PR: recorde pessoal. Reps: repetições. RM: repetição máxima. Volume: carga × repetições somadas.</p>
+                <p>RIR: repetições em reserva. 0: nenhuma a mais seria possível; 1, 2, 3: ainda faria 1, 2 ou 3.</p>
+            </details>
+        </section>
+        <section data-v="dados">
+            <h2>Perfil</h2><button id="theme" style="width:100%">Alternar tema claro/escuro</button>
+            <p><small>PR: recorde pessoal. RIR: repetições que ainda faria. Volume: carga × repetições. Progressão
+                    dupla: primeiro reps, depois peso.</small></p>
+        </section>
+        <section data-v="dados">
+            <div class="row"><button class="p" id="xls">Exportar Excel</button><button id="xim">Importar Excel</button>
+            </div><input type="file" id="xfile" accept=".xlsx" hidden>
+            <p id="xmsg" role="status"></p>
+        </section>
+        <section data-v="evo" id="week"></section>
+        <section data-v="dados">
+            <details open>
                 <summary>Backup</summary>
                 <div class="row"><button id="exp">Exportar</button><button id="imp">Importar</button><button
                         id="undo">Restaurar cópia anterior</button></div><input type="file" id="file"
@@ -64,201 +103,356 @@
             <button type="button" id="cancel">Cancelar</button><button class="p">Salvar</button>
         </form>
     </dialog>
+    <dialog id="end" aria-labelledby="et">
+        <h2 id="et">Parabéns, treino concluído!</h2>
+        <div id="sum"></div><label>Como foi seu treino hoje?<select id="rate">
+                <option value="">Não avaliar</option>
+                <option>Muito fácil</option>
+                <option>Fácil</option>
+                <option>Moderado</option>
+                <option>Difícil</option>
+                <option>Muito difícil</option>
+            </select></label><label>Observações<textarea id="note" rows="3" maxlength="500"></textarea></label><button
+            class="p" id="eok">Fechar</button>
+    </dialog>
+    <dialog id="how" aria-labelledby="hn">
+        <div id="hb"></div><button class="p" data-close="how">Fechar</button>
+    </dialog>
+    <dialog id="sh" aria-labelledby="sht">
+        <h2 id="sht">Timer no iPhone</h2>
+        <ol style="text-align:left">
+            <li>Abra o app <b>Atalhos</b> e toque em <b>+</b>.</li>
+            <li>Nomeie o atalho exatamente como <b>Descanso</b>.</li>
+            <li>Toque em <b>Adicionar Ação</b>, busque <b>Iniciar Timer</b> e selecione.</li>
+            <li>Toque no número da duração e escolha a variável <b>Entrada do Atalho</b>.</li>
+            <li>Troque a unidade para <b>segundos</b> e conclua.</li>
+            <li>Volte aqui e toque em <b>Ativar</b> e depois em <b>Testar</b>. Se o iPhone pedir permissão, permita.
+            </li>
+        </ol>
+        <div class="row" style="justify-content:center"><button class="p"
+                onclick="var c=document.getElementById('ios');c.checked=true;c.dispatchEvent(new Event('change'));this.textContent='Ativado'">Ativar</button><a
+                href="shortcuts://run-shortcut?name=Descanso&amp;input=text&amp;text=10" style="color:#4da3ff">Testar
+                (10 s)</a><button data-close="sh">Fechar</button></div>
+    </dialog>
+    <dialog id="cf">
+        <p>Substituir os dados atuais? Uma cópia será guardada.</p>
+        <div class="row"><button class="p" id="cfy">Substituir</button><button data-close="cf">Cancelar</button></div>
+    </dialog>
+    <p id="sv" role="status" style="text-align:center;font-size:.7rem;opacity:.7">Dados salvos neste dispositivo</p>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script>
         const $ = s => document.querySelector(s), KEY = 'trainly-prog';
-        let S = {db: {}, old: [], day: 'Push', pos: {}, rest: 90, auto: true, end: 0, left: 0, rec: true}, canSave = true;
+        let S = { db: {}, old: [], day: 'Push', pos: {}, rest: 90, auto: true, end: 0, left: 0, rec: true }, canSave = true;
         const BAK = KEY + '-bak', isN = (v, a, b) => typeof v == 'number' && v >= a && v <= b;
         const okSet = c => c && isN(c.w, 0, 1000) && isN(c.r, 0, 100) && isN(c.rir, 0, 10) && ['a', 'p', 'e', undefined].includes(c.t);
-        const okEx = x => x && x.pr && isN(x.pr.w, .1, 1000) && isN(x.pr.r, 1, 100) && Array.isArray(x.cur) && x.cur.every(okSet) && Array.isArray(x.hist) && x.hist.every(h => isN(h.date, 0, 4e12) && isN(h.top, 0, 1000) && Array.isArray(h.sets) && h.sets.every(okSet));
-        const valid = o => o && typeof o == 'object' && (o.db || o.ex) && Object.values(o.db || {}).every(x => okEx(x) && isN(x.w, 0, 1000) && Array.isArray(x.tg) && x.tg.every(t => isN(t, 0, 100))) && [...(o.old || []), ...(o.ex || [])].every(okEx);
-        const read = k => {try {const o = JSON.parse(localStorage.getItem(k)); return o && valid(o) ? o : null} catch (e) {return null} };
-        try {const raw = localStorage.getItem(KEY), o = read(KEY) || read(BAK); if (raw && !read(KEY)) localStorage.setItem(KEY + '-corrompido', raw); if (o) Object.assign(S, o)} catch (e) {canSave = false}
-        const snap = () => {try {const v = localStorage.getItem(KEY); v && localStorage.setItem(BAK, v)} catch (e) { } };
+        const okEx = x => x && x.pr && isN(x.pr.w, 0, 1000) && isN(x.pr.r, 0, 100) && Array.isArray(x.cur) && x.cur.every(okSet) && Array.isArray(x.hist) && x.hist.every(h => isN(h.date, 0, 4e12) && isN(h.top, 0, 1000) && Array.isArray(h.sets) && h.sets.every(okSet));
+        const valid = o => o && (!o.log || Array.isArray(o.log) && o.log.every(l => l && isN(l.date, 0, 4e12) && isN(l.start, 0, 4e12) && Array.isArray(l.ex))) && (!o.off || Array.isArray(o.off)) && typeof o == 'object' && (o.db || o.ex) && Object.values(o.db || {}).every(x => okEx(x) && isN(x.w, 0, 1000) && Array.isArray(x.tg) && x.tg.every(t => isN(t, 0, 100))) && [...(o.old || []), ...(o.ex || [])].every(okEx);
+        const read = k => { try { const o = JSON.parse(localStorage.getItem(k)); return o && valid(o) ? o : null } catch (e) { return null } };
+        try { const raw = localStorage.getItem(KEY), o = read(KEY) || read(BAK); if (raw && !read(KEY)) localStorage.setItem(KEY + '-corrompido', raw); if (o) Object.assign(S, o) } catch (e) { canSave = false }
+        const snap = () => { try { const v = localStorage.getItem(KEY); v && localStorage.setItem(BAK, v) } catch (e) { } };
         navigator.storage?.persist?.();
-        function save() {try {if (!canSave) throw 0; localStorage.setItem(KEY, JSON.stringify(S))} catch (e) {$('#err').textContent = 'Sem armazenamento: os dados serão perdidos ao fechar.'} }
+        try { const v = localStorage.getItem(KEY); v && !localStorage.getItem(KEY + '-v2') && localStorage.setItem(KEY + '-v2', v) } catch (e) { }
+        function save() { try { if (!canSave) throw 0; localStorage.setItem(KEY, JSON.stringify(S)); $('#sv').textContent = 'Dados salvos neste dispositivo' } catch (e) { $('#sv').textContent = 'Falha ao salvar'; $('#err').textContent = 'Sem armazenamento: os dados serão perdidos ao fechar.' } }
         const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
         const num = v => +(+v).toFixed(2), e1 = (w, r) => w * (1 + r / 30), floor = (w, i) => num(Math.max(i, Math.floor(w / i + 1e-9) * i));
         const kg = (x, w) => x.eq == 'Halteres' ? `${num(w)} kg por mão (${num(w * 2)} kg total)` : `${num(w)} kg`;
-        const D = {
-            sr: ['Supino reto', 'Peito, tríceps', 'Barra', 2.5, 4, 6, 10],
-            si: ['Supino inclinado com halteres', 'Peito superior', 'Halteres', 2, 3, 8, 12],
-            dh: ['Desenvolvimento com halteres', 'Ombros', 'Halteres', 2, 3, 8, 12],
-            pd: ['Crucifixo na máquina', 'Peito', 'Máquina', 2.5, 3, 10, 15],
-            el: ['Elevação lateral', 'Deltoide lateral', 'Halteres', 1, 3, 12, 20],
-            tp: ['Tríceps na polia', 'Tríceps', 'Cabo', 2.5, 3, 10, 15],
-            tf: ['Tríceps francês na polia', 'Tríceps (cabeça longa)', 'Cabo', 2.5, 2, 10, 15],
-            pf: ['Puxada frontal', 'Dorsais, bíceps', 'Cabo', 2.5, 4, 8, 12],
-            rc: ['Remada curvada', 'Costas', 'Barra', 2.5, 3, 6, 10],
-            rb: ['Remada baixa', 'Costas médias', 'Cabo', 2.5, 3, 8, 12],
-            ci: ['Crucifixo inverso na máquina', 'Deltoide posterior', 'Máquina', 2.5, 3, 12, 20],
-            rd: ['Rosca direta', 'Bíceps', 'Barra', 2, 3, 8, 12],
-            rm: ['Rosca martelo', 'Braquial, antebraço', 'Halteres', 1, 3, 10, 15],
-            rp: ['Rosca de punho', 'Antebraços', 'Barra', 1, 2, 12, 20],
-            ag: ['Agachamento livre', 'Quadríceps, glúteos', 'Barra', 2.5, 4, 6, 10],
-            tr: ['Levantamento terra romeno', 'Posteriores, glúteos', 'Barra', 2.5, 3, 8, 10],
-            lp: ['Leg press', 'Quadríceps, glúteos', 'Máquina', 5, 3, 10, 15],
-            ex: ['Cadeira extensora', 'Quadríceps', 'Máquina', 2.5, 3, 10, 15],
-            fl: ['Mesa flexora', 'Posteriores', 'Máquina', 2.5, 3, 10, 15],
-            ep: ['Elevação pélvica', 'Glúteos', 'Barra', 5, 3, 8, 12],
-            ab: ['Agachamento búlgaro', 'Quadríceps, glúteos', 'Halteres', 2, 3, 8, 12],
-            pe: ['Panturrilha em pé', 'Gastrocnêmio', 'Máquina', 5, 4, 10, 15],
-            ps: ['Panturrilha sentado', 'Sóleo', 'Máquina', 2.5, 4, 12, 20]
-        };
-        const W = {Push: 'sr si dh pd el tp tf', Pull: 'pf rc rb ci rd rm rp', Legs: 'ag tr lp fl ex ep pe', Upper: 'si rc dh pf el rd tp', Lower: 'ag tr ab ex fl ps'};
-        const def = id => {const [name, group, eq, inc, n, lo, hi] = D[id]; return {name, group, eq, inc, n, lo, hi, rir: 1}};
-        const ids = () => W[S.day].split(' '), curId = () => ids()[S.pos[S.day] || 0];
+        const D = { "si": ["Supino inclinado com halteres", "Peito", "Halteres", 2.0, 4, 6, 8, 150, 1], "sr": ["Supino reto com barra", "Peito", "Barra", 2.5, 3, 6, 8, 150, 1], "cc": ["Crossover na polia", "Peito", "Cabo", 2.5, 2, 10, 15, 75, 0], "dh": ["Desenvolvimento com halteres", "Ombros", "Halteres", 2.0, 3, 6, 10, 120, 1], "elc": ["Elevação lateral na polia", "Ombros", "Cabo", 1.0, 3, 12, 15, 75, 0], "tt": ["Tríceps testa com barra W", "Tríceps", "Barra", 2.0, 3, 8, 12, 90, 0], "tc": ["Tríceps na polia com corda", "Tríceps", "Cabo", 2.5, 2, 10, 15, 75, 0], "pf": ["Puxada alta pronada", "Costas", "Cabo", 2.5, 3, 6, 10, 120, 1], "rc": ["Remada curvada com barra", "Costas", "Barra", 2.5, 3, 6, 10, 150, 1], "ra": ["Remada articulada com apoio no peito", "Costas", "Máquina", 2.5, 3, 8, 12, 105, 1], "pu": ["Puxada unilateral na polia (por lado)", "Costas", "Cabo", 2.5, 2, 10, 15, 75, 0], "ci": ["Crucifixo inverso", "Trapézio e deltoide posterior", "Máquina", 2.5, 2, 12, 15, 75, 0], "en": ["Encolhimento com halteres", "Trapézio e deltoide posterior", "Halteres", 2.0, 2, 10, 15, 90, 0], "rw": ["Rosca direta com barra W", "Bíceps", "Barra", 2.0, 3, 8, 12, 90, 0], "ri": ["Rosca inclinada com halteres", "Bíceps", "Halteres", 1.0, 2, 10, 12, 90, 0], "rm": ["Rosca martelo", "Antebraço", "Halteres", 1.0, 2, 10, 12, 75, 0], "rp": ["Flexão de punho", "Antebraço", "Barra", 1.0, 2, 12, 15, 60, 0], "ep2": ["Extensão de punho", "Antebraço", "Barra", 1.0, 2, 12, 15, 60, 0], "ag": ["Agachamento livre", "Quadríceps", "Barra", 2.5, 3, 6, 8, 150, 1], "lp": ["Leg press 45°", "Quadríceps", "Máquina", 5.0, 3, 8, 12, 120, 1], "ex": ["Cadeira extensora", "Quadríceps", "Máquina", 2.5, 2, 12, 15, 75, 0], "fl": ["Mesa flexora", "Posteriores e glúteos", "Máquina", 2.5, 3, 10, 12, 90, 0], "ep": ["Elevação pélvica", "Posteriores e glúteos", "Barra", 5.0, 2, 8, 12, 120, 1], "ad": ["Cadeira adutora", "Adutores e abdutores", "Máquina", 2.5, 2, 12, 15, 75, 0], "pe": ["Panturrilha em pé", "Panturrilhas e tibial", "Máquina", 5.0, 3, 8, 12, 75, 0], "tb": ["Elevação de ponta dos pés (tibial anterior)", "Panturrilhas e tibial", "Peso corporal", 0.0, 2, 15, 20, 60, 0], "sm": ["Supino inclinado na máquina", "Peito", "Máquina", 2.5, 2, 8, 12, 105, 1], "pn": ["Puxada alta neutra", "Costas", "Cabo", 2.5, 3, 8, 12, 120, 1], "rt": ["Remada baixa com triângulo", "Costas", "Cabo", 2.5, 2, 8, 12, 105, 1], "el": ["Elevação lateral com halteres", "Ombros", "Halteres", 1.0, 3, 12, 15, 75, 0], "sc": ["Rosca Scott", "Bíceps", "Barra", 1.0, 2, 10, 12, 90, 0], "tf": ["Tríceps francês na polia", "Tríceps", "Cabo", 2.5, 2, 10, 15, 90, 0], "tr": ["Stiff com barra", "Posteriores e glúteos", "Barra", 2.5, 3, 8, 10, 150, 1], "fs": ["Cadeira flexora", "Posteriores e glúteos", "Máquina", 2.5, 3, 10, 12, 90, 0], "hk": ["Agachamento hack", "Quadríceps", "Máquina", 5.0, 3, 8, 12, 120, 1], "ab2": ["Cadeira abdutora", "Adutores e abdutores", "Máquina", 2.5, 2, 15, 20, 75, 0], "ps": ["Panturrilha sentada", "Panturrilhas e tibial", "Máquina", 2.5, 3, 12, 20, 75, 0], "ap": ["Abdominal na polia", "Abdômen", "Cabo", 2.5, 3, 10, 15, 60, 0], "ej": ["Elevação de joelhos na barra", "Abdômen", "Peso corporal", 0.0, 3, 10, 15, 60, 0], "pr": ["Prancha abdominal (segundos)", "Abdômen", "Peso corporal", 0.0, 2, 30, 60, 60, 0], "am": ["Abdominal na máquina", "Abdômen", "Máquina", 2.5, 3, 10, 15, 60, 0], "ar": ["Abdominal reverso", "Abdômen", "Peso corporal", 0.0, 3, 12, 15, 60, 0], "pl": ["Prancha lateral (segundos, por lado)", "Abdômen", "Peso corporal", 0.0, 2, 30, 45, 60, 0], "pd": ["Crucifixo na máquina", "Peito", "Máquina", 2.5, 3, 8, 12, 90, 0], "tp": ["Tríceps na polia", "Tríceps", "Cabo", 2.5, 3, 8, 12, 90, 0], "rb": ["Remada baixa", "Costas", "Cabo", 2.5, 3, 8, 12, 90, 0], "rd": ["Rosca direta", "Bíceps", "Barra", 2.5, 3, 8, 12, 90, 0], "ab": ["Agachamento búlgaro", "Quadríceps", "Halteres", 2.5, 3, 8, 12, 90, 0] };
+        const W = { "Push": "si sr cc dh elc tt tc", "Pull": "pf rc ra pu ci en rw ri rm rp ep2", "Legs": "ag lp ex fl ep ad pe tb", "Upper": "sr sm pn rt el ci sc tf", "Lower": "tr fs ep:3 hk ab2 ps", "Abdômen A": "ap ej pr", "Abdômen B": "am ar pl" };
+        const def = id => { const [name, group, eq, inc, base_n, lo, hi, rest, rir] = D[id], n = +(W[S.day] || '').split(' ').find(v => v.split(':')[0] == id)?.split(':')[1] || base_n; return { name, group, eq, inc, n, lo, hi, rest, rir, bw: eq == 'Peso corporal' } };
+        const ids = () => (W[S.day] || W.Push).split(' ').map(k => k.split(':')[0]), curId = () => ids()[S.pos[S.day] || 0];
         const cur = () => S.db[curId()];
+        /* aplica a ficha do dia sem tocar em cargas, PRs e histórico */
+        function fit(id) {
+            const d = def(id), k = W[S.day].split(' ').find(v => v.split(':')[0] == id), n = +k.split(':')[1] || d.n;
+            if (!S.db[id]) { if (!d.bw) return; S.db[id] = { ...d, w: 0, pr: { w: 0, r: 0 }, tg: Array(n).fill(d.lo), why: 'Registre o desempenho para gerar metas.', hist: [], cur: [] } }
+            const x = S.db[id], changed = x.n != n || x.lo != d.lo || x.hi != d.hi; Object.assign(x, { name: d.name, group: d.group, n, lo: d.lo, hi: d.hi, rest: d.rest, rir: d.rir, bw: d.bw });
+            if (changed || !x.cur.length) { x.tg = Array.from({ length: n }, (_, i) => Math.min(d.hi, Math.max(d.lo, x.tg[i] ?? d.lo))); if (!x.cur.some(c => c.done)) { x.cur = blank(x); delete x.pend } }
+        }
         /* migra o formato anterior sem descartar nada */
         if (S.ex) {
-            try {localStorage.setItem(KEY + '-v1', localStorage.getItem(KEY))} catch (e) { }
+            try { localStorage.setItem(KEY + '-v1', localStorage.getItem(KEY)) } catch (e) { }
             const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
             for (const o of S.ex) {
                 const id = Object.keys(D).find(k => norm(D[k][0]) == norm(o.name) && D[k][2] == o.eq);
-                if (!id || S.db[id]) {S.old.push(o); continue}
-                const x = {...o, ...def(id), inc: o.inc}; x.tg = Array.from({length: x.n}, (_, i) => Math.min(x.hi, Math.max(x.lo, o.tg[i] ?? x.lo)));
-                if (!x.cur.some(c => c.done) || !x.cur.length) x.cur = x.tg.map(r => ({w: x.w, r, rir: 2, ok: true, done: false}));
+                if (!id || S.db[id]) { S.old.push(o); continue }
+                const x = { ...o, ...def(id), inc: o.inc }; x.tg = Array.from({ length: x.n }, (_, i) => Math.min(x.hi, Math.max(x.lo, o.tg[i] ?? x.lo)));
+                if (!x.cur.some(c => c.done) || !x.cur.length) x.cur = x.tg.map(r => ({ w: x.w, r, rir: 2, ok: true, done: false }));
                 delete x.pend; S.db[id] = x
             }
             delete S.ex; delete S.sel; save()
         }
-        const blank = x => x.tg.map(r => ({w: x.w, r, rir: 2, ok: true, done: false, t: 'e'}));
-        const eff = a => a.filter(c => (c.t || 'e') == 'e' && c.w > 0 && c.r > 0);
+        const blank = x => x.tg.map(r => ({ w: x.w, r, rir: 2, ok: true, done: false, t: 'e' }));
+        const eff = a => a.filter(c => (c.t || 'e') == 'e' && c.w >= 0 && c.r > 0);
         const best = a => a.reduce((m, c) => Math.max(m, e1(c.w, c.r)), 0), reps = a => a.reduce((m, c) => m + c.r, 0);
         const vol = (a, eq) => Math.round(a.reduce((m, c) => m + c.w * c.r, 0) * (eq == 'Halteres' ? 2 : 1));
-        const rest = x => x.lo <= 6 ? 180 : x.lo <= 8 ? 120 : x.lo >= 12 ? 60 : 90;
+        const rest = x => x.rest || (x.lo <= 6 ? 180 : x.lo <= 8 ? 120 : x.lo >= 12 ? 60 : 90);
         const day = t => new Date(t).toLocaleDateString('pt-BR');
         /* carga base: a mais repetida entre as que alcançam o mínimo; empate: a maior */
-        function base(x, a) {const ok = a.filter(c => c.r >= x.lo), p = ok.length ? ok : a, n = w => p.filter(c => c.w == w).length; return p.map(c => c.w).sort((u, v) => n(v) - n(u) || v - u)[0]}
+        function base(x, a) { const ok = a.filter(c => c.r >= x.lo), p = ok.length ? ok : a, n = w => p.filter(c => c.w == w).length; return p.map(c => c.w).sort((u, v) => n(v) - n(u) || v - u)[0] }
 
         /* progressão dupla */
         function suggest(x, all) {
             const sets = eff(all), w = base(x, sets), top = sets.filter(c => c.w == w), prev = x.hist.at(-1), pe = prev ? eff(prev.sets) : [];
             let note = new Set(sets.map(c => c.w)).size > 1 ? `Cargas diferentes: base ${w} kg. ` : '';
-            if (pe.length) {const d = (best(sets) / best(pe) - 1) * 100; note += `Força estimada ${d >= 0 ? '+' : ''}${d.toFixed(1)}% e ${reps(sets) - reps(pe) >= 0 ? '+' : ''}${reps(sets) - reps(pe)} reps vs. anterior. `}
-            const out = (nw, tg, why) => ({w: nw, tg, why: note + why});
+            if (pe.length) { const d = (best(sets) / best(pe) - 1) * 100; note += `Força estimada ${d >= 0 ? '+' : ''}${d.toFixed(1)}% e ${reps(sets) - reps(pe) >= 0 ? '+' : ''}${reps(sets) - reps(pe)} reps vs. anterior. ` }
+            const out = (nw, tg, why) => ({ w: nw, tg, why: note + why });
+            if (x.bw && top.length >= x.n && top.every(c => c.r >= x.hi && c.ok)) return out(w, Array(x.n).fill(x.hi), 'Topo da faixa: dificulte a variação.');
             if (top.length >= x.n && top.every(c => c.r >= x.hi && c.ok && c.rir >= x.rir)) return out(num(w + x.inc), Array(x.n).fill(x.lo), `Aumentar: ${top.length} séries com ${x.hi}+ reps, boa execução e RIR ≥ ${x.rir}.`);
             const low = a => a.length && a.filter(c => c.w == w)[0]?.r < x.lo;
             if (w > x.inc && (top.every(c => c.r < x.lo) || (low(top) && low(pe)))) return out(num(w - x.inc), Array(x.n).fill(x.lo), `Reduzir: abaixo de ${x.lo} reps.`);
-            const tg = Array.from({length: x.n}, (_, i) => {const c = top[i]; return c ? Math.max(x.lo, Math.min(x.hi, c.r + (c.ok && c.rir > 0 ? 1 : 0))) : x.lo});
+            const tg = Array.from({ length: x.n }, (_, i) => { const c = top[i]; return c ? Math.max(x.lo, Math.min(x.hi, c.r + (c.ok && c.rir > 0 ? 1 : 0))) : x.lo });
             return out(w, tg, top.length < x.n ? `Manter: só ${top.length} de ${x.n} séries efetivas nesta carga.` : top.some(c => !c.ok) ? 'Manter: corrigir a execução antes de progredir.' : top.some(c => c.rir < x.rir) ? 'Manter: esforço alto, consolidar antes do peso.' : 'Manter: somar repetições antes do peso.');
+        }
+        function compare(x, h) {
+            const m = Math.max(...h.map(v => v.top)), n = Math.min(...h.map(v => v.top)), a = h[0].top, z = h.at(-1).top, d = num(z - a);
+            return `<p><b>Carga: ${a} → ${z} kg</b> (${d >= 0 ? '+' : ''}${d} kg, ${a ? (d / a * 100).toFixed(1) : 0}%)</p><small>Barras em escala ampliada para destacar diferenças.</small>` + h.map((v, i) => {
+                const q = i ? num(v.top - h[i - 1].top) : 0;
+                return `<div class="cmp"><span>${day(v.date).slice(0, 5)}</span><div><i style="width:${m > n ? 30 + 70 * (v.top - n) / (m - n) : 100}%"></i></div><span><b>${v.top} kg</b> <em class="${q > 0 ? 'up' : q < 0 ? 'down' : ''}">${q > 0 ? '▲ +' + q : q < 0 ? '▼ ' + q : i ? '=' : ''}</em><br>${reps(eff(v.sets))} reps</span></div>`
+            }).join('');
         }
         function history(x) {
             const h = x.hist.filter(v => eff(v.sets).length).slice(-10);
-            const chart = (t, f) => {const v = h.map(f), m = Math.max(...v, 1); return `<p>${t}</p><div class="bars">${v.map((n, i) => `<i style="height:${Math.max(12, n / m * 100)}%" title="${day(h[i].date)}: ${n}">${n}</i>`).join('')}</div>`};
+
             if (!h.length) return '<p>Sem treinos registrados.</p>';
             const all = x.hist.flatMap(v => eff(v.sets)), b = all.reduce((a, c) => e1(c.w, c.r) > e1(a.w, a.r) ? c : a);
-            return `<p>Melhor desempenho: ${b.w} kg × ${b.r}</p>` + chart('Carga (kg)', v => v.top) + chart('Repetições', v => reps(eff(v.sets))) + chart('Volume (kg)', v => vol(eff(v.sets), x.eq)) +
+            const rm = x.hist.map(v => Math.max(0, ...eff(v.sets).filter(c => c.r <= 12).map(c => e1(c.w, c.r)))).filter(Boolean), stall = rm.length >= 4 && Math.max(...rm.slice(-3)) <= Math.max(...rm.slice(0, -3));
+            return (stall ? '<p class="pr"><b>Desempenho sem avanço nas últimas 3 sessões.</b> Considere revisar execução, recuperação e estratégia.</p>' : '') +
+                (rm.length ? `<p>1RM estimado (Epley, séries até 12 reps): último ${rm.at(-1).toFixed(1)} kg, melhor ${Math.max(...rm).toFixed(1)} kg. É uma estimativa, não um teste.</p>` : '') + `<p>Melhor desempenho: ${b.w} kg × ${b.r}</p>` + compare(x, h) +
                 `<table><tr><th>Data<th>Séries efetivas<th>Volume</tr>${x.hist.slice().reverse().map(v => `<tr><td>${day(v.date)}${v.pr ? ' <b class="pr">PR</b>' : ''}<td>${eff(v.sets).map(c => c.w + '×' + c.r).join(', ')}<td>${vol(eff(v.sets), x.eq)}</tr>`).join('')}</table>` +
                 (x.prs?.length ? `<p>Histórico de PRs: ${x.prs.map(q => `${q.w}×${q.r} (${day(q.date)})`).join(', ')}</p>` : '');
         }
         function weekly() {
             const now = Date.now(), W7 = 6048e5, wk = [0, 0, 0, 0], days = new Set; let sets = 0, prs = 0;
-            for (const x of [...Object.values(S.db), ...S.old]) for (const h of x.hist) {const a = Math.floor((now - h.date) / W7); if (a < 0 || a > 3) continue; const e = eff(h.sets); wk[3 - a] += vol(e, x.eq); if (!a) {days.add(day(h.date)); sets += e.length; prs += h.pr ? 1 : 0} }
+            for (const x of [...Object.values(S.db), ...S.old]) for (const h of x.hist) { const a = Math.floor((now - h.date) / W7); if (a < 0 || a > 3) continue; const e = eff(h.sets); wk[3 - a] += vol(e, x.eq); if (!a) { days.add(day(h.date)); sets += e.length; prs += h.pr ? 1 : 0 } }
             const m = Math.max(...wk, 1);
-            return `<details><summary>Resumo semanal</summary><p>Últimos 7 dias: ${days.size} dia(s), ${sets} séries efetivas, ${wk[3]} kg de volume, ${prs} PR(s).</p><p>Volume nas últimas 4 semanas (kg)</p><div class="bars">${wk.map(v => `<i style="height:${Math.max(12, v / m * 100)}%">${v}</i>`).join('')}</div></details>`;
+            return `<h2>Resumo semanal</h2><p>Últimos 7 dias: ${days.size} dia(s), ${sets} séries efetivas, ${wk[3]} kg de volume, ${prs} PR(s).</p><p>Volume nas últimas 4 semanas (kg)</p><div class="bars">${wk.map(v => `<i style="height:${Math.max(12, v / m * 100)}%">${v}</i>`).join('')}</div>`;
         }
         const oldHtml = () => S.old.length ? '<details><summary>Exercícios anteriores</summary>' + S.old.map(o => `<p><b>${esc(o.name)}</b>. PR ${o.pr.w} kg × ${o.pr.r}<br>${o.hist.map(h => new Date(h.date).toLocaleDateString('pt-BR') + ': ' + h.sets.map(c => c.r + '×' + c.w).join(', ')).join('<br>')}</p>`).join('') + '</details>' : '';
+        let view = 'home';
+        function show(v) { view = v; document.querySelectorAll('[data-v]').forEach(e => e.classList.toggle('on', e.dataset.v == v)); document.querySelectorAll('[data-go]').forEach(e => e.setAttribute('aria-pressed', e.dataset.go == v)) }
+        function evo() {
+            const l = Object.keys(S.db).filter(k => S.db[k].hist.length), k = l.includes(S.hx) ? S.hx : l.includes(curId()) ? curId() : l[0];
+            $('#hx').innerHTML = l.map(i => `<option value="${i}">${D[i][0]}</option>`).join('') || '<option>Sem treinos</option>'; if (k) $('#hx').value = k;
+            $('#hist').innerHTML = (k ? history(S.db[k]) : '<p>Finalize um exercício para ver a evolução.</p>') + oldHtml()
+        }
+        function banner() {
+            const x = S.db[S.last], p = x?.pend, end = S.last == ids().at(-1);
+            $('#next').innerHTML = p && (S.last != curId() || end) ? `<b>${end ? 'Treino concluído. ' : ''}${x.name} salvo</b><p>${esc(p.why)}<br>Próximas metas: ${p.tg.join(' / ')}</p><label>Próxima carga (kg)<input id="lw" type="number" step="any" min="0.5" value="${p.w}"></label><div class="row"><button class="p" data-a="ok">Aceitar</button><button data-a="no">Manter atual</button></div>` : ''
+        }
+        function decide(x, ok, w) { if (ok) { if (!(w > 0 || x.bw && w == 0)) return; x.w = w; x.tg = x.pend.tg; x.why = x.pend.why; x.cur = blank(x) } delete x.pend; save(); render() }
+        /* sessão do treino atual; expira em 6 h ou ao trocar de divisão */
+        function sess() { if (!S.sess || S.sess.day != S.day || Date.now() - S.sess.start > 216e5) S.sess = { day: S.day, start: Date.now(), ex: {} }; return S.sess }
+        function finish() {
+            const q = S.sess, l = q && q.day == S.day ? Object.values(q.ex) : [];
+            if (!l.length) return void ($('#err').textContent = 'Finalize ao menos um exercício.');
+            const t = k => l.reduce((a, e) => a + e[k], 0), kpi = (v, n) => `<div><span class="big">${v}</span>${n}</div>`;
+            $('#sum').innerHTML = `<p>${esc(q.day)}</p><div class="kpi">${kpi(l.length + '/' + ids().length, 'exercícios')}${kpi(Math.max(1, Math.round((Date.now() - q.start) / 6e4)) + ' min', 'duração')}${kpi(t('sets'), 'séries efetivas')}${kpi(t('reps'), 'repetições')}${kpi(t('vol') + ' kg', 'volume')}${kpi(t('pr'), 'novos PRs')}</div>
+ <table><tr><th>Exercício<th>Carga<th>Reps</tr>${l.map(e => `<tr><td>${esc(e.name)}${e.pr ? ' <b class="pr">PR</b>' : ''}<td>${e.top} kg<td>${e.reps}</tr>`).join('')}</table>`;
+            (S.log = S.log || []).push({ date: Date.now(), start: q.start, day: q.day, ex: l, rate: '', note: '' }); $('#rate').value = $('#note').value = ''; S.sess = null; S.pos[S.day] = 0; $('#end').showModal()
+        }
+        /* calendário */
+        let month = new Date(new Date().getFullYear(), new Date().getMonth(), 1), sel = '';
+        function trained() { const m = {}; for (const x of [...Object.values(S.db), ...S.old]) for (const h of x.hist) (m[day(h.date)] = m[day(h.date)] || []).push(`${x.name}: ${eff(h.sets).map(c => c.w + '×' + c.r).join(', ')}`); return m }
+        function cal() {
+            const t = trained(), y = month.getFullYear(), m = month.getMonth(), off = S.off || [], n = new Date(y, m + 1, 0).getDate(), first = month.getDay(); let h = [...'DSTQQSS'].map(d => `<b>${d}</b>`).join('') + '<span></span>'.repeat(first), total = 0; const wk = {};
+            for (let d = 1; d <= n; d++) { const k = day(new Date(y, m, d)), c = t[k] ? 't' : off.includes(k) ? 'o' : ''; if (t[k]) { total++; const w = Math.ceil((d + first) / 7); wk[w] = (wk[w] || 0) + 1 } h += `<button class="${c}" data-d="${k}" aria-label="${k} ${c == 't' ? 'treino' : c == 'o' ? 'descanso' : 'sem registro'}">${d}${c == 't' ? '<br>●' : c == 'o' ? '<br>D' : ''}</button>` }
+            $('#cal').innerHTML = h; $('#mon').textContent = month.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+            $('#cs').textContent = `${total} dia(s) de treino no mês. Por semana: ${Object.values(wk).join(', ') || '0'}. ● treino, D descanso, vazio sem registro.`;
+            const logs = (S.log || []).filter(l => day(l.date) == sel), hm = v => new Date(v).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            $('#cd').innerHTML = !sel ? '' : `<p><b>${sel}</b></p>` + logs.map(l => `<p>${esc(l.day)}: ${hm(l.start)} às ${hm(l.date)}${l.rate ? ', ' + esc(l.rate) : ''}<br>${esc(l.note || '')}</p>`).join('') + (t[sel] ? t[sel].map(v => `<p>${esc(v)}</p>`).join('') : `<button data-off>${off.includes(sel) ? 'Desmarcar' : 'Marcar'} descanso</button>`)
+        }
+        function focusMode() { $('#xw').textContent = 'Exportar ' + S.day; $('#wm').textContent = ''; document.body.classList.toggle('focus', !!S.focus); $('#fm').textContent = S.focus ? 'Sair do modo treino' : 'Modo treino'; $('#fm').setAttribute('aria-pressed', !!S.focus); const n = ids()[(S.pos[S.day] || 0) + 1]; $('#nx').textContent = n ? 'Próximo: ' + D[n][0] : 'Último exercício' }
+        const ORDER = ['Push', 'Pull', 'Legs', 'Upper', 'Lower'], MUS = { Push: 'Peito, ombros e tríceps', Pull: 'Costas, bíceps e antebraço', Legs: 'Pernas, ênfase em quadríceps', Upper: 'Parte superior completa', Lower: 'Posteriores e glúteos', 'Abdômen A': 'Abdômen (terça, após Pull)', 'Abdômen B': 'Abdômen (sexta, após Upper)' };
+        function home() {
+            const log = S.log || [], last = log.at(-1), i = ORDER.indexOf([...log].reverse().find(l => ORDER.includes(l.day))?.day), rec = ORDER[(i + 1) % 5], h = new Date().getHours(), dw = new Date().getDay(), ab = dw == 2 ? 'Abdômen A' : dw == 5 ? 'Abdômen B' : '';
+            const all = [...Object.values(S.db), ...S.old], week = new Set(all.flatMap(x => x.hist.filter(v => Date.now() - v.date < 6048e5).map(v => day(v.date)))).size, prs = all.flatMap(x => x.hist.filter(v => v.pr).map(v => ({ n: x.name, d: v.date, t: `${x.pr.w} kg × ${x.pr.r}` }))).sort((a, b) => b.d - a.d).slice(0, 3);
+            $('#home').innerHTML = `<p>${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}. ${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2>${rec}</h2><p>${MUS[rec]}. ${W[rec].split(' ').length} exercícios.</p><button class="p cta" data-start="${rec}">Iniciar treino</button>${ab ? `<button class="cta" data-start="${ab}">${ab}</button>` : ''}
+ <p>Último treino: ${last ? `${esc(last.day)}, ${day(last.date)}, ${last.ex.length} exercício(s)` : 'nenhum registrado'}<br>Últimos 7 dias: ${week} dia(s)<br>Depois: ${ORDER[(i + 2) % 5]}</p><p>Recordes recentes: ${prs.map(q => `<br>${esc(q.n)}: ${q.t}`).join('') || 'nenhum ainda'}</p>`
+        }
+        const theme = () => document.documentElement.classList.toggle('light', !!S.light);
         function render() {
-            const openH = $('#hist details')?.open, openW = $('#week details')?.open;
-            $('#week').innerHTML = weekly(); if (openW) $('#week details').open = true;
+            ids().forEach(fit); home(); theme(); cal(); focusMode();
+            $('#week').innerHTML = weekly(); evo(); banner();
             const x = cur(), d = def(curId());
             $('#tabs').innerHTML = Object.keys(W).map(k => `<button data-day="${k}" aria-pressed="${k == S.day}">${k}</button>`).join('');
-            $('#list').innerHTML = ids().map((id, i) => {const y = S.db[id], e = y || def(id); return `<li><button data-pos="${i}" aria-pressed="${id == curId()}">${i + 1}. ${e.name}${y && y.cur.some(c => c.done) ? ` (${y.cur.filter(c => c.done).length}/${y.cur.length})` : ''}</button></li>`}).join('');
+            ids().forEach(fit);
+            $('#list').innerHTML = ids().map((id, i) => { const y = S.db[id], e = def(id); return `${i && D[ids()[i - 1]][1] == e.group ? '' : `<li class="grp">${e.group}</li>`}<li><button data-pos="${i}" aria-pressed="${id == curId()}">${i + 1}. ${e.name}${y && y.cur.some(c => c.done) ? ` (${y.cur.filter(c => c.done).length}/${y.cur.length})` : ''}</button></li>` }).join('');
             $('#ls').textContent = `Exercício ${ids().indexOf(curId()) + 1} de ${ids().length}`;
-            $('#log').hidden = $('#ana').hidden = $('#hist').hidden = !x;
+            $('#log').hidden = $('#ana').hidden = !x;
             const on = ids().some(id => S.db[id]?.cur.some(c => c.done)); $('#st').textContent = on ? 'Treino ativo' : 'Aguardando'; $('#st').classList.toggle('on', on);
-            if (!x) {
-                $('#info').innerHTML = `<h2>${d.name}</h2><p>Informe o PR para calcular carga e metas.</p><button class="p" id="pr">Informar PR</button>`;
-                if (S.old.length) {$('#hist').hidden = false; $('#hist').innerHTML = oldHtml()} return
-            }
+            if (!x) { $('#info').innerHTML = `<h2>${d.name}</h2><p>Informe o PR para calcular carga e metas.</p><button class="p" id="pr">Informar PR</button> <button data-how="${curId()}">Como executar</button>`; return }
             const p = x.pend;
             const open = [...document.querySelectorAll('.set[open]')].map(d => d.dataset.i), un = x.eq == 'Halteres';
-            $('#info').innerHTML = `<h2>${esc(x.name)}</h2><div class="big">${x.w} kg<small>${un ? `por halter (${num(x.w * 2)} kg total)` : 'total'}</small></div>
- <p>${x.n} séries. Descanso ${rest(x)} s. RIR ${x.rir}+.<br>Próxima: ${x.tg.every(t => t >= x.hi) ? `subir para ${num(x.w + x.inc)} kg` : `somar reps até ${x.n}×${x.hi}, depois ${num(x.w + x.inc)} kg`}.</p><details><summary>Detalhes</summary><small>${esc(x.group)}. PR: ${x.pr.w} kg${un ? ' por halter' : ''} × ${x.pr.r} repetições. Faixa ${x.lo}–${x.hi}.</small><p><button id="pr">Atualizar PR</button></p></details>`;
-            $('#log').innerHTML = '' + x.cur.map((s, i) => `<details class="set" data-i="${i}" ${open.includes('' + i) ? 'open' : ''}><summary><span>${{a: 'Aquec.', p: 'Aprox.', e: 'Série'}[s.t || 'e']} ${i + 1}</span><b>${s.w} kg × ${(s.t || 'e') == 'e' ? x.tg[x.cur.slice(0, i).filter(c => (c.t || 'e') == 'e').length] ?? x.lo : s.r}</b><button class="pill ${s.done ? 'on' : ''}" data-done>${s.done ? 'Concluída' : 'Pendente'}</button></summary><div class="fields">
+            $('#info').innerHTML = `<h2>${esc(x.name)}</h2><div class="big">${x.bw ? 'Peso corporal' : x.w + ' kg'}<small>${un ? `por halter (${num(x.w * 2)} kg total)` : x.bw ? '' : 'total'}</small></div>
+ <p>${x.n} séries. Descanso ${rest(x)} s. RIR ${x.rir}+.<br>Próxima: ${x.tg.every(t => t >= x.hi) ? `subir para ${num(x.w + x.inc)} kg` : `somar reps até ${x.n}×${x.hi}, depois ${num(x.w + x.inc)} kg`}.</p><p><button data-how="${curId()}">Como executar</button></p><p><small>${x.cur.filter(c => c.done).length} de ${x.cur.length} séries.${x.hist.length ? ` Última vez (${day(x.hist.at(-1).date)}): ${x.hist.at(-1).sets.map(c => c.w + '×' + c.r).join(', ')}.` : ''}</small></p><details><summary>Detalhes</summary><small>${esc(x.group)}. PR: ${x.pr.w} kg${un ? ' por halter' : ''} × ${x.pr.r} repetições. Faixa ${x.lo}–${x.hi}.</small><p><button id="pr">Atualizar PR</button></p></details>`;
+            $('#log').innerHTML = '' + x.cur.map((s, i) => `<details class="set" data-i="${i}" ${open.includes('' + i) ? 'open' : ''}><summary><span>${{ a: 'Aquec.', p: 'Aprox.', e: 'Série' }[s.t || 'e']} ${i + 1}</span><b>${s.w} kg × ${(s.t || 'e') == 'e' ? x.tg[x.cur.slice(0, i).filter(c => (c.t || 'e') == 'e').length] ?? x.lo : s.r}</b><button class="pill ${s.done ? 'on' : ''}" data-done>${s.done ? 'Concluída' : i == x.cur.findIndex(c => !c.done) ? 'Próxima' : 'Pendente'}</button></summary><div class="fields">
  <label class="ck">Tipo<select data-k="t">${[['a', 'Aquecimento'], ['p', 'Aproximação'], ['e', 'Efetiva']].map(o => `<option value="${o[0]}" ${o[0] == (s.t || 'e') ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
-  <label>Kg${un ? '/halter' : ''}<input data-k="w" type="number" step="any" min="0" value="${s.w}"></label><label>Reps<input data-k="r" type="number" min="0" max="100" value="${s.r}"></label><label>RIR<input data-k="rir" type="number" min="0" max="10" value="${s.rir}"></label><label class="ck"><input type="checkbox" data-k="ok" ${s.ok ? 'checked' : ''}> Boa execução</label><button data-rm ${x.cur.length < 2 ? 'disabled' : ''}>Remover série</button></div></details>`).join('') + '<div class="row"><button id="more">Adicionar série</button><button class="p" id="fin">Finalizar exercício</button></div>';
+  <label>Kg${un ? '/halter' : ''}<input data-k="w" type="number" step="any" min="0" value="${s.w}"></label><label>Reps<input data-k="r" type="number" min="0" max="100" value="${s.r}"></label><label>RIR<input data-k="rir" type="number" min="0" max="10" value="${s.rir}"></label><label class="ck"><input type="checkbox" data-k="ok" ${s.ok ? 'checked' : ''}> Boa execução</label><button data-step="-1" aria-label="Diminuir carga">− carga</button><button data-step="1" aria-label="Aumentar carga">+ carga</button><button data-copy ${i ? '' : 'disabled'}>Copiar anterior</button><button data-dup>Duplicar</button><button data-rm ${x.cur.length < 2 ? 'disabled' : ''}>Remover série</button></div></details>`).join('') + '<div class="row"><button id="rep">Repetir carga anterior</button><button id="more">Adicionar série</button><button class="p" id="fin">Finalizar exercício</button></div>';
             $('#ana').innerHTML = `<details><summary>Por que essa meta?</summary><small>${esc(x.why)}</small></details>
  ${p ? `<h2>Próximo treino</h2><p>${esc(p.why)}</p><label>Carga (kg${un ? ' por halter' : ''})<input id="nw" type="number" step="any" min="0.5" value="${p.w}"></label><p>Metas: ${p.tg.join(' / ')}</p><div class="row"><button class="p" id="acc">Aceitar</button><button id="ign">Manter atual</button></div>` : ''}`;
-            $('#hist').innerHTML = '<details><summary>Evolução</summary>' + history(x) + oldHtml() + '</details>'; if (openH) $('#hist details').open = true;
+
         }
-        $('#log').oninput = e => {const k = e.target.dataset.k; if (!k) return; const s = cur().cur[e.target.closest('.set').dataset.i], max = {w: 1000, r: 100, rir: 10}[k]; s[k] = k == 'ok' ? e.target.checked : k == 't' ? e.target.value : Math.min(max, Math.max(0, +e.target.value || 0)); save()};
-        $('#log').onchange = e => {const k = e.target.dataset.k; if (k == 't') return render(); if (k == 'w' || k == 'r') {const d = e.target.closest('.set'), c = cur().cur[d.dataset.i], b = d.querySelector('summary b'); b.textContent = b.textContent.replace(/^[\d.]+ kg × \d+/, `${c.w} kg × ${(c.t || 'e') == 'e' ? b.textContent.split('× ')[1] : c.r}`)} };
+        $('#log').oninput = e => { const k = e.target.dataset.k; if (!k) return; const s = cur().cur[e.target.closest('.set').dataset.i], max = { w: 1000, r: 100, rir: 10 }[k]; s[k] = k == 'ok' ? e.target.checked : k == 't' ? e.target.value : Math.min(max, Math.max(0, +e.target.value || 0)); save() };
+        $('#log').onchange = e => { const k = e.target.dataset.k; if (k == 't') return render(); if (k == 'w' || k == 'r') { const d = e.target.closest('.set'), c = cur().cur[d.dataset.i], b = d.querySelector('summary b'); b.textContent = b.textContent.replace(/^[\d.]+ kg × \d+/, `${c.w} kg × ${(c.t || 'e') == 'e' ? b.textContent.split('× ')[1] : c.r}`) } };
         $('#log').onclick = e => {
             const x = cur(), t = e.target;
-            if (t.hasAttribute('data-done')) {e.preventDefault(); const s = x.cur[t.closest('.set').dataset.i]; if (!s.done && !(s.w > 0 && s.r > 0)) return void ($('#err').textContent = 'Informe carga e reps.'); s.done = !s.done; $('#err').textContent = ''; if (s.done && S.auto) start(S.rec ? ((s.t || 'e') == 'e' ? rest(x) : 60) : S.rest)}
-            else if (t.hasAttribute('data-rm')) {if (x.cur.length < 2) return; x.cur.splice(t.closest('.set').dataset.i, 1)}
-            else if (t.id == 'more') x.cur.push({...x.cur.at(-1), done: false});
+            if (t.hasAttribute('data-done')) { e.preventDefault(); const s = x.cur[t.closest('.set').dataset.i]; if (!s.done && !(s.r > 0 && (s.w > 0 || x.bw))) return void ($('#err').textContent = 'Informe carga e reps.'); s.done = !s.done; $('#err').textContent = ''; if (s.done) sess(); if (s.done && S.auto) start(S.rec ? ((s.t || 'e') == 'e' ? rest(x) : 60) : S.rest) }
+            else if (t.dataset.step) { const c = x.cur[t.closest('.set').dataset.i]; c.w = num(Math.min(1000, Math.max(0, c.w + x.inc * t.dataset.step))) }
+            else if (t.hasAttribute('data-copy')) { const i = +t.closest('.set').dataset.i, q = x.cur[i - 1]; Object.assign(x.cur[i], { w: q.w, r: q.r, rir: q.rir }) }
+            else if (t.hasAttribute('data-dup')) { const i = +t.closest('.set').dataset.i; x.cur.splice(i + 1, 0, { ...x.cur[i], done: false }) }
+            else if (t.hasAttribute('data-rm')) { if (x.cur.length < 2) return; x.cur.splice(t.closest('.set').dataset.i, 1) }
+            else if (t.id == 'rep') { const h = eff(x.hist.at(-1)?.sets || []); if (!h.length) return void ($('#err').textContent = 'Sem treino anterior.'); const w = h.at(-1).w; x.cur.forEach(c => { if (!c.done && (c.t || 'e') == 'e') c.w = w }) }
+            else if (t.id == 'more') x.cur.push({ ...x.cur.at(-1), done: false });
             else if (t.id == 'fin') {
-                const sets = x.cur.filter(c => c.done && c.w > 0 && c.r > 0).map(c => ({...c})); if (!eff(sets).length) return void ($('#err').textContent = 'Conclua ao menos uma série efetiva.');
-                snap(); let pr = false; for (const c of eff(sets)) if (c.ok && (c.w > x.pr.w || (c.w == x.pr.w && c.r > x.pr.r))) {x.pr = {w: c.w, r: c.r}; pr = true}
-                if (pr) (x.prs = x.prs || []).push({...x.pr, date: Date.now()});
-                x.pend = suggest(x, sets); x.hist.push({date: Date.now(), sets, pr, top: base(x, eff(sets))}); x.cur = blank(x); $('#err').textContent = ''
+                const sets = x.cur.filter(c => c.done && c.r > 0 && (c.w > 0 || x.bw)).map(c => ({ ...c })); if (!eff(sets).length) return void ($('#err').textContent = 'Conclua ao menos uma série efetiva.');
+                snap(); let pr = false; for (const c of eff(sets)) if (c.ok && (c.w > x.pr.w || (c.w == x.pr.w && c.r > x.pr.r))) { x.pr = { w: c.w, r: c.r }; pr = true }
+                if (pr) (x.prs = x.prs || []).push({ ...x.pr, date: Date.now() });
+                x.pend = suggest(x, sets); x.hist.push({ date: Date.now(), sets, pr, top: base(x, eff(sets)) }); x.cur = blank(x); $('#err').textContent = ''; const e = eff(sets); sess().ex[curId()] = { name: x.name, top: base(x, e), sets: e.length, reps: reps(e), vol: vol(e, x.eq), pr: pr ? 1 : 0 }; S.last = curId(); const n = S.pos[S.day] || 0; if (n < ids().length - 1) { S.pos[S.day] = n + 1; scrollTo(0, 0) } else finish()
             }
             else return; save(); render()
         };
-        $('#ana').onclick = e => {
-            const x = cur(), id = e.target.id; if (id != 'acc' && id != 'ign') return;
-            if (id == 'acc') {const w = +$('#nw').value; if (!(w > 0)) return; x.w = w; x.tg = x.pend.tg; x.why = x.pend.why; x.cur = blank(x)}
-            delete x.pend; save(); render()
-        };
+        $('#ana').onclick = e => { const id = e.target.id; if (id == 'acc' || id == 'ign') decide(cur(), id == 'acc', +$('#nw').value) };
+        $('#next').onclick = e => { const a = e.target.dataset.a; if (a) decide(S.db[S.last], a == 'ok', +$('#lw').value) };
+        $('#endw').onclick = () => { $('#err').textContent = ''; const x = cur(); if (x && eff(x.cur.filter(c => c.done)).length) $('#fin').click(); if (!$('#end').open) { finish(); save(); render() } };
+        $('#eok').onclick = () => $('#end').close();
+        $('#end').onclose = () => { const l = S.log?.at(-1); if (!l) return; l.rate = $('#rate').value; l.note = $('#note').value.trim(); save(); cal() };
+        $('#fm').onclick = () => { S.focus = !S.focus; if (S.focus) show('treino'); save(); focusMode(); scrollTo(0, 0) };
+        document.addEventListener('click', e => {
+            const d = e.target.closest?.('button')?.dataset; if (!d) return;
+            if (d.m) { month = new Date(month.getFullYear(), month.getMonth() + +d.m, 1); sel = ''; cal() }
+            else if (d.d) { sel = d.d; cal() }
+            else if ('off' in d) { const o = S.off = S.off || []; o.includes(sel) ? o.splice(o.indexOf(sel), 1) : o.push(sel); save(); cal() }
+        });
+        document.addEventListener('click', e => { const k = e.target.dataset?.start; if (k) { S.day = k; S.pos[k] = 0; S.focus = false; show('treino'); save(); render(); scrollTo(0, 0) } });
+        $('#theme').onclick = () => { S.light = !S.light; theme(); save() };
+        $('#views').onclick = e => { const v = e.target.closest('button')?.dataset.go; if (v) show(v) };
+        $('#hx').onchange = e => { S.hx = e.target.value; evo() };
         const F = $('#f'), el = F.elements;
-        $('#tabs').onclick = e => {const k = e.target.dataset.day; if (k) {S.day = k; save(); render()} };
-        $('#list').onclick = e => {const b = e.target.closest('button'); if (b) {$('#exs').open = false; S.pos[S.day] = +b.dataset.pos; save(); render()} };
+        $('#tabs').onclick = e => { const k = e.target.dataset.day; if (k) { S.day = k; save(); render() } };
+        $('#list').onclick = e => { const b = e.target.closest('button'); if (b) { $('#exs').open = false; S.pos[S.day] = +b.dataset.pos; save(); render() } };
         $('#info').onclick = e => {
             if (e.target.id != 'pr') return; const x = cur(); F.reset(); $('#dt').textContent = def(curId()).name + (def(curId()).eq == 'Halteres' ? ' (kg por halter)' : ' (kg)');
-            if (x) {el.prw.value = x.pr.w; el.prr.value = x.pr.r; el.hab.value = x.hab || ''} $('#dlg').showModal()
+            if (!x && curId() == 'si') { el.prw.value = 40; el.prr.value = 6 }
+            if (x) { el.prw.value = x.pr.w; el.prr.value = x.pr.r; el.hab.value = x.hab || '' } $('#dlg').showModal()
         };
         $('#cancel').onclick = () => $('#dlg').close();
         F.onsubmit = () => {
-            const id = curId(), old = S.db[id], x = {hist: [], ...def(id), ...old, pr: {w: num(el.prw.value), r: +el.prr.value}, hab: +el.hab.value};
+            const id = curId(), old = S.db[id], x = { hist: [], ...def(id), ...old, pr: { w: num(el.prw.value), r: +el.prr.value }, hab: +el.hab.value };
             if (!old || old.pr.w != x.pr.w || old.pr.r != x.pr.r || (old.hab || 0) != x.hab) {
                 const max = e1(x.pr.w, x.pr.r);
                 /* habitual prevalece, limitado ao estimado para reps mínimas */
-                x.w = floor(x.hab ? Math.min(x.hab, max / (1 + x.lo / 30)) : max / (1 + (x.lo + 2) / 30), x.inc); x.tg = Array(x.n).fill(x.lo); x.why = 'Carga inicial estimada (Epley) com margem.'; x.cur = blank(x); delete x.pend; (x.prs = x.prs || []).push({...x.pr, date: Date.now()})
+                x.w = floor(x.hab ? Math.min(x.hab, max / (1 + x.lo / 30)) : max / (1 + (x.lo + 2) / 30), x.inc); x.tg = Array(x.n).fill(x.lo); x.why = 'Carga inicial estimada (Epley) com margem.'; x.cur = blank(x); delete x.pend; (x.prs = x.prs || []).push({ ...x.pr, date: Date.now() })
             }
             snap(); S.db[id] = x; save(); render()
         };
 
         /* cronômetro baseado em timestamp; bipe pré-agendado toca em segundo plano */
         let ac, osc;
-        function beep(sec) {try {ac = ac || new AudioContext(); ac.resume(); mute(); osc = ac.createOscillator(); const g = ac.createGain(), t = ac.currentTime + sec; g.gain.setValueAtTime(0, ac.currentTime); for (let i = 0; i < 3; i++) {g.gain.setValueAtTime(.3, t + i * .4); g.gain.setValueAtTime(0, t + i * .4 + .25)} osc.frequency.value = 880; osc.connect(g).connect(ac.destination); osc.start(); osc.stop(t + 1.3)} catch (e) { } }
-        function mute() {try {osc && osc.stop()} catch (e) { } }
-        let lock; const wake = async () => {try {lock = await navigator.wakeLock.request('screen')} catch (e) { } };
-        function start(sec) {wake(); S.end = Date.now() + sec * 1000; S.left = 0; beep(sec); save(); tick()}
+        function beep(sec) { try { ac = ac || new AudioContext(); ac.resume(); mute(); osc = ac.createOscillator(); const g = ac.createGain(), t = ac.currentTime + sec; g.gain.setValueAtTime(0, ac.currentTime); for (let i = 0; i < 3; i++) { g.gain.setValueAtTime(.3, t + i * .4); g.gain.setValueAtTime(0, t + i * .4 + .25) } osc.frequency.value = 880; osc.connect(g).connect(ac.destination); osc.start(); osc.stop(t + 1.3) } catch (e) { } }
+        function mute() { try { osc && osc.stop() } catch (e) { } }
+        let lock; const wake = async () => { try { lock = await navigator.wakeLock.request('screen') } catch (e) { } };
+        function start(sec) { wake(); S.end = Date.now() + sec * 1000; S.left = 0; beep(sec); save(); tick(); if (S.ios) location.href = 'shortcuts://run-shortcut?name=Descanso&input=text&text=' + sec }
+        const dur = () => S.rec ? def(curId()).rest : S.rest;
         function tick() {
-            let s = S.end ? Math.ceil((S.end - Date.now()) / 1000) : (S.left || S.rest), over = false;
-            if (S.end && s <= 0) {lock?.release().catch(() => { }); S.end = 0; S.left = 0; over = true; s = 0; save(); navigator.vibrate && navigator.vibrate([300, 100, 300])}
+            let s = S.end ? Math.ceil((S.end - Date.now()) / 1000) : (S.left || dur()), over = false;
+            if (S.end && s <= 0) { lock?.release().catch(() => { }); S.end = 0; S.left = 0; over = true; s = 0; save(); navigator.vibrate && navigator.vibrate([300, 100, 300]) }
             const txt = String(s / 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-            if (over || $('#time').dataset.over != '1' || S.end) {$('#time').textContent = txt; $('#time').dataset.over = over ? '1' : '';}
+            if (over || $('#time').dataset.over != '1' || S.end) { $('#time').textContent = txt; $('#time').dataset.over = over ? '1' : ''; }
             if (over) $('#timer').classList.add('done'); else if (S.end) $('#timer').classList.remove('done');
             $('#go').textContent = S.end ? 'Pausar' : 'Iniciar'; document.title = S.end ? txt + ' descanso' : over ? 'Descanso terminado' : document.title
         }
-        $('#go').onclick = () => {$('#time').dataset.over = ''; $('#timer').classList.remove('done'); if (S.end) {S.left = Math.max(1, Math.ceil((S.end - Date.now()) / 1000)); S.end = 0; mute(); save(); tick()} else start(S.left || S.rest)};
-        $('#rst').onclick = () => {S.end = 0; S.left = 0; mute(); $('#time').dataset.over = ''; $('#timer').classList.remove('done'); document.title = 'Trainly: progressão de cargas'; save(); tick()};
+        $('#go').onclick = () => { $('#time').dataset.over = ''; $('#timer').classList.remove('done'); if (S.end) { S.left = Math.max(1, Math.ceil((S.end - Date.now()) / 1000)); S.end = 0; mute(); save(); tick() } else start(S.left || dur()) };
+        $('#rst').onclick = () => { S.end = 0; S.left = 0; mute(); $('#time').dataset.over = ''; $('#timer').classList.remove('done'); document.title = 'Trainly: progressão de cargas'; save(); tick() };
         $('#rest').value = S.rest; $('#auto').checked = S.auto;
-        $('#rest').onchange = e => {S.rec = $('#rec').checked = false; S.rest = Math.min(900, Math.max(10, +e.target.value || 90)); e.target.value = S.rest; S.left = 0; save(); tick()};
-        $('#auto').onchange = e => {S.auto = e.target.checked; save()};
-        document.addEventListener('visibilitychange', () => {if (!document.hidden && S.end) {wake(); ac?.resume()} tick()});
-        document.addEventListener('pointerdown', () => {if (S.end && !ac) beep(Math.max(0, (S.end - Date.now()) / 1000))});
-        $('#rec').checked = S.rec; $('#rec').onchange = e => {S.rec = e.target.checked; save()};
+        $('#rest').onchange = e => { S.rec = $('#rec').checked = false; S.rest = Math.min(900, Math.max(10, +e.target.value || 90)); e.target.value = S.rest; S.left = 0; save(); tick() };
+        $('#auto').onchange = e => { S.auto = e.target.checked; save() };
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && S.end) { wake(); ac?.resume() } tick() });
+        document.addEventListener('pointerdown', () => { if (S.end && !ac) beep(Math.max(0, (S.end - Date.now()) / 1000)) });
+        $('#ios').checked = !!S.ios; $('#ios').onchange = e => { S.ios = e.target.checked; save() };
+        $('#rec').checked = S.rec; $('#rec').onchange = e => { S.rec = e.target.checked; S.left = 0; save(); tick() };
+        /* excel */
+        async function excel(only, out) {
+            const say = t => $(out).textContent = t;
+            if (!window.XLSX) return say('Biblioteca Excel não carregou. Verifique a conexão.');
+            const rows = [], prs = [];
+            for (const x of only ? only.map(id => S.db[id]).filter(Boolean) : [...Object.values(S.db), ...S.old]) {
+                const add = (sets, date, status) => sets.forEach((c, i) => rows.push({ Data: day(date), 'Exercício': x.name, Grupo: x.group, Status: status, 'Série': i + 1, Tipo: { a: 'Aquecimento', p: 'Aproximação', e: 'Efetiva' }[c.t || 'e'], 'Carga (kg)': c.w, 'Repetições': c.r, RIR: c.rir, 'Boa execução': c.ok ? 'Sim' : 'Não', 'Volume (kg)': vol([c], x.eq), Equipamento: x.eq }));
+                x.hist.forEach(h => add(h.sets, h.date, 'Finalizado')); add(x.cur.filter(c => c.done), Date.now(), 'Em andamento');
+                prs.push({ 'Exercício': x.name, 'PR (kg)': x.pr.w, 'Repetições': x.pr.r, 'Carga atual (kg)': x.w, Metas: x.tg.join(' / ') })
+            }
+            if (!prs.length) return say('Nada para exportar.');
+            const wb = XLSX.utils.book_new(), sheet = (name, data, head) => { const ws = XLSX.utils.json_to_sheet(data, { header: head }); ws['!cols'] = head.map((h, i) => ({ wch: i == 1 || h == 'Exercício' ? 32 : 16 })); XLSX.utils.book_append_sheet(wb, ws, name) };
+            sheet('Treinos', rows, ['Data', 'Exercício', 'Grupo', 'Status', 'Série', 'Tipo', 'Carga (kg)', 'Repetições', 'RIR', 'Boa execução', 'Volume (kg)', 'Equipamento']);
+            sheet('PRs', prs, ['Exercício', 'PR (kg)', 'Repetições', 'Carga atual (kg)', 'Metas']);
+            if (!only) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(JSON.stringify(S).match(/[\s\S]{1,30000}/g).map(t => [t])), 'Dados');
+            const filename = `trainly-${only ? S.day.replace(/\s/g, '-') + '-' : ''}${new Date().toISOString().slice(0, 10)}.xlsx`;
+            try { const d = window.claude?.use && await claude.use('downloads'); if (d) await d.save({ filename, data: XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) }); else XLSX.writeFile(wb, filename); say('Excel gerado. Halteres: carga por mão.') } catch (e) { say('Download cancelado ou bloqueado.') }
+        }
+        $('#xls').onclick = () => excel(null, '#xmsg');
+        $('#xw').onclick = () => excel(ids(), '#wm');
+        $('#last').onclick = () => {
+            let n = 0; for (const id of ids()) {
+                const x = S.db[id], p = eff(x?.hist.at(-1)?.sets || []); if (!p.length) continue; let k = 0, used = false;
+                for (const c of x.cur) { if ((c.t || 'e') != 'e') continue; const q = p[k++] || p.at(-1); if (!c.done) { Object.assign(c, { w: q.w, r: q.r, rir: q.rir }); used = true } } if (used) n++
+            }
+            save(); render(); $('#wm').textContent = n ? `Cargas e reps do treino passado carregadas em ${n} exercício(s).` : `Nenhum treino passado de ${S.day} para importar.`
+        };
+        /* demonstrações: ExerciseDB V1. Só vale nome EXATO; sem correspondência segura, sem GIF (ep, ab) */
+        const EN = { "sr": "barbell bench press", "si": "dumbbell incline bench press", "dh": "dumbbell seated shoulder press", "el": "dumbbell lateral raise", "tf": "cable overhead triceps extension (rope attachment)", "pf": "cable bar lateral pulldown", "rc": "barbell bent over row", "ci": "lever seated reverse fly", "rm": "dumbbell hammer curl", "rp": "barbell wrist curl", "ag": "barbell full squat", "tr": "barbell romanian deadlift", "lp": "sled 45° leg press", "ex": "lever leg extension", "fl": "lever lying leg curl", "pe": "lever standing calf raise", "ps": "lever seated calf raise", "pd": "lever seated fly", "tp": "cable pushdown", "rb": "cable seated row", "rd": "barbell curl", "cc": "cable crossover", "elc": "cable lateral raise", "tc": "cable pushdown (with rope attachment)", "pu": "cable one arm pulldown", "en": "dumbbell shrug", "rw": "ez barbell curl", "ri": "dumbbell incline curl", "ep2": "barbell reverse wrist curl", "ad": "lever seated hip adduction", "sm": "lever incline chest press", "pn": "cable lateral pulldown with v-bar", "rt": "cable seated row", "sc": "barbell preacher curl", "fs": "lever seated leg curl", "hk": "sled hack squat", "ab2": "lever seated hip abduction", "ap": "cable kneeling crunch", "ar": "reverse crunch" };
+        const GK = KEY + '-gif', norm = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, ''); let want;
+        async function gif(id) {
+            want = id; const box = $('#gif'), say = t => { if (want == id) box.innerHTML = `<p>${t}</p>` }, name = EN[id];
+            if (!name) return say('Demonstração ainda não disponível para este exercício.');
+            say('Carregando demonstração...'); let c = {}; try { c = JSON.parse(localStorage.getItem(GK)) || {} } catch (e) { }
+            let url = c[id];
+            try {
+                if (!url) {
+                    const a = new AbortController, t = setTimeout(() => a.abort(), 8000), r = await fetch('https://oss.exercisedb.dev/api/v1/exercises?limit=25&name=' + encodeURIComponent(name), { signal: a.signal }); clearTimeout(t); if (!r.ok) throw 0;
+                    url = (await r.json()).data.find(e => norm(e.name) == norm(name))?.gifUrl;
+                    if (!url || !url.startsWith('https://static.exercisedb.dev/')) return say('Demonstração ainda não disponível para este exercício.');
+                    c[id] = url; try { localStorage.setItem(GK, JSON.stringify(c)) } catch (e) { }
+                }
+                if (want != id) return; const img = new Image; img.alt = 'Demonstração: ' + D[id][0];
+                img.onerror = () => say('Não foi possível carregar o GIF. Verifique a conexão.');
+                img.onload = () => { if (want != id) return; box.replaceChildren(img); box.insertAdjacentHTML('beforeend', '<small>Animação: <a href="https://exercisedb.dev" target="_blank" rel="noopener">ExerciseDB / AscendAPI</a></small>') }; img.src = url
+            }
+            catch (e) { say(/claude/.test(location.hostname) ? 'O link do Claude bloqueia conteúdo externo. Use a versão publicada fora dele para ver o GIF.' : 'Demonstração indisponível agora. O treino continua normalmente.') }
+        }
+        /* biblioteca */
+        const G = { "sr": ["Peitoral", "Barra, banco reto", "Tríceps, deltoide anterior", "Deitado, pés no chão, barra sobre os ombros, braços estendidos.", "Desça até o meio do peito e empurre até estender.", "Escápulas juntas e apoiadas.", "Quicar a barra no peito."], "si": ["Peitoral", "Halteres, banco inclinado", "Deltoide anterior, tríceps", "Banco a 30°, halteres acima do peito.", "Desça até a linha do peito e suba sem chocar os halteres.", "Punhos sobre os cotovelos.", "Inclinar demais o banco."], "pd": ["Peitoral", "Máquina, adução horizontal", "Deltoide anterior", "Costas apoiadas, braços abertos, cotovelos levemente flexionados.", "Feche à frente do peito e volte controlando.", "Mantenha o ângulo dos cotovelos.", "Abrir além do confortável."], "dh": ["Ombros", "Halteres, empurrada vertical", "Tríceps, trapézio", "Sentado, halteres na altura das orelhas.", "Empurre acima da cabeça e desça devagar.", "Abdômen firme.", "Arquear a lombar."], "el": ["Ombros", "Halteres, braços para o lado", "Trapézio", "Em pé, halteres ao lado do corpo.", "Eleve até a linha dos ombros e desça controlando.", "Conduza pelos cotovelos.", "Usar impulso do tronco."], "ci": ["Ombros", "Máquina, deltoide posterior", "Romboides, trapézio", "Peito no apoio, braços à frente.", "Abra os braços para trás e retorne devagar.", "Ombros longe das orelhas.", "Puxar com as costas e dar impulso."], "pf": ["Costas", "Polia alta, puxada vertical", "Bíceps, romboides", "Sentado, coxas presas, braços estendidos acima.", "Puxe a barra até o alto do peito e estenda de volta.", "Puxe com os cotovelos.", "Puxar atrás da nuca."], "rc": ["Costas", "Barra, tronco inclinado", "Bíceps, lombar", "Joelhos flexionados, tronco inclinado, coluna neutra.", "Puxe a barra ao abdômen e desça até estender.", "Tronco fixo.", "Arredondar a lombar."], "rb": ["Costas", "Polia baixa, puxada horizontal", "Bíceps, deltoide posterior", "Sentado, pés apoiados, braços estendidos.", "Puxe ao abdômen e volte controlando.", "Peito aberto.", "Balançar o tronco."], "rd": ["Bíceps", "Barra, cotovelos fixos", "Antebraços", "Em pé, braços estendidos, palmas para cima.", "Flexione os cotovelos e desça devagar.", "Cotovelos junto ao corpo.", "Jogar o quadril."], "rm": ["Bíceps", "Halteres, pegada neutra", "Braquiorradial", "Em pé, palmas voltadas uma para a outra.", "Flexione sem girar os punhos e desça.", "Desça até estender.", "Balançar os ombros."], "rp": ["Antebraços", "Barra, só os punhos", "Flexores dos dedos", "Sentado, antebraços nas coxas, palmas para cima.", "Flexione os punhos e retorne.", "Amplitude confortável.", "Mover os cotovelos."], "tp": ["Tríceps", "Polia alta, empurrar para baixo", "Antebraços", "Em pé, cotovelos ao lado do tronco, flexionados.", "Estenda os cotovelos e volte devagar.", "Só o antebraço se move.", "Abrir os cotovelos."], "tf": ["Tríceps", "Polia, braços acima da cabeça", "Ancôneo", "De costas para a polia, mãos atrás da cabeça.", "Estenda os braços e retorne alongando.", "Cotovelos apontados à frente.", "Arquear a lombar."], "ag": ["Quadríceps", "Barra nas costas", "Glúteos, lombar, abdômen", "Em pé, barra no trapézio, pés na largura dos ombros.", "Sente para baixo até onde mantiver a coluna neutra e suba.", "Joelhos na direção dos pés.", "Calcanhar sair do chão."], "lp": ["Quadríceps", "Máquina, empurrar plataforma", "Glúteos, posteriores", "Sentado, lombar apoiada, pés na plataforma.", "Flexione os joelhos e empurre sem travar.", "Controle a descida.", "Tirar o quadril do banco."], "ex": ["Quadríceps", "Máquina, extensão de joelho", "Sem secundário relevante", "Sentado, joelho alinhado ao eixo, rolo sobre o tornozelo.", "Estenda as pernas e desça devagar.", "Pausa curta no topo.", "Chutar com impulso."], "ab": ["Quadríceps", "Halteres, uma perna no banco", "Glúteos, adutores", "Pé de trás no banco, halteres ao lado.", "Desça o joelho de trás e suba pela perna da frente.", "Passada longa o bastante.", "Joelho cair para dentro."], "tr": ["Posteriores", "Barra, dobrar o quadril", "Glúteos, lombar", "Em pé, barra nas coxas, joelhos semiflexionados.", "Leve o quadril para trás até alongar e retorne.", "Barra rente às pernas.", "Arredondar as costas."], "fl": ["Posteriores", "Máquina deitada", "Panturrilhas", "De bruços, rolo acima do calcanhar.", "Flexione os joelhos e estenda devagar.", "Quadril apoiado.", "Levantar o quadril."], "ep": ["Glúteos", "Barra sobre o quadril", "Posteriores", "Costas no banco, barra no quadril, pés no chão.", "Eleve até alinhar tronco e coxas e desça.", "Queixo recolhido.", "Hiperestender a lombar."], "pe": ["Panturrilhas", "Máquina, joelhos estendidos", "Sóleo", "Ponta dos pés na base, calcanhares livres.", "Desça alongando e suba na ponta dos pés.", "Pausa em cima e embaixo.", "Repetições curtas."], "ps": ["Panturrilhas", "Máquina sentado, joelhos a 90°", "Gastrocnêmio", "Sentado, apoio sobre as coxas, pontas na base.", "Desça os calcanhares e eleve ao máximo.", "Movimento lento.", "Quicar embaixo."] };
+        Object.assign(G, { "cc": ["Peito", "Polia alta", "Deltoide anterior", "Um pé à frente, braços abertos.", "Aproxime as mãos num arco e volte.", "Cotovelos levemente flexionados.", "Transformar em supino."], "elc": ["Ombros", "Polia baixa, um braço", "Trapézio", "De lado para a polia.", "Eleve até o ombro e desça.", "Conduza pelo cotovelo.", "Inclinar o tronco."], "tt": ["Tríceps", "Barra W, deitado", "Ancôneo", "Deitado, braços estendidos.", "Flexione os cotovelos até perto da testa e estenda.", "Braços parados.", "Abrir os cotovelos."], "tc": ["Tríceps", "Polia alta com corda", "Antebraços", "Cotovelos junto ao tronco.", "Estenda, afastando a corda no final.", "Só o antebraço se move.", "Jogar o corpo."], "ra": ["Costas", "Máquina, peito apoiado", "Bíceps", "Peito no apoio, braços estendidos.", "Puxe os cotovelos para trás e volte.", "Peito sempre apoiado.", "Encolher os ombros."], "pu": ["Costas", "Polia, um braço", "Bíceps", "Braço estendido acima.", "Puxe o cotovelo até o quadril e volte.", "Comece pelo lado mais fraco.", "Girar o tronco."], "en": ["Trapézio e deltoide posterior", "Halteres ao lado", "Antebraços", "Em pé, braços estendidos.", "Eleve os ombros e desça.", "Pausa no topo.", "Girar os ombros."], "rw": ["Bíceps", "Barra W, em pé", "Antebraços", "Braços estendidos.", "Flexione os cotovelos e desça.", "Cotovelos fixos.", "Usar o quadril."], "ri": ["Bíceps", "Banco inclinado", "Antebraços", "Braços pendentes atrás do tronco.", "Flexione sem mover os ombros.", "Desça até estender.", "Levar os cotovelos à frente."], "ep2": ["Antebraço", "Barra, palmas para baixo", "Extensores", "Antebraços apoiados.", "Estenda os punhos e retorne.", "Carga leve.", "Mover os cotovelos."], "ad": ["Adutores e abdutores", "Máquina, fechar pernas", "Glúteos", "Sentado, pernas afastadas.", "Feche as coxas e volte.", "Controle a volta.", "Bater os pesos."], "tb": ["Panturrilhas e tibial", "Calcanhares no chão", "Sem secundário relevante", "Costas na parede.", "Eleve a ponta dos pés e desça.", "Amplitude completa.", "Dobrar o quadril."], "sm": ["Peito", "Máquina inclinada", "Tríceps, ombros", "Pegadas na altura do peito superior.", "Empurre e volte.", "Escápulas apoiadas.", "Travar com impacto."], "pn": ["Costas", "Polia alta, palmas frente a frente", "Bíceps", "Braços estendidos acima.", "Puxe até o peito e estenda.", "Cotovelos para baixo.", "Deitar o tronco."], "rt": ["Costas", "Polia baixa, triângulo", "Bíceps", "Sentado, braços estendidos.", "Puxe ao abdômen e volte.", "Peito aberto.", "Balançar."], "sc": ["Bíceps", "Banco Scott", "Antebraços", "Braços apoiados, estendidos sem travar.", "Flexione e desça devagar.", "Axilas no apoio.", "Soltar o peso embaixo."], "fs": ["Posteriores e glúteos", "Máquina sentado", "Panturrilhas", "Sentado, rolo atrás do tornozelo.", "Flexione os joelhos e volte.", "Quadril no banco.", "Levantar o quadril."], "hk": ["Quadríceps", "Máquina hack", "Glúteos", "Costas apoiadas, pés na plataforma.", "Desça com controle e empurre.", "Joelhos na direção dos pés.", "Tirar a lombar do apoio."], "ab2": ["Adutores e abdutores", "Máquina, abrir pernas", "Glúteo médio", "Sentado, pernas juntas.", "Afaste as coxas e volte.", "Sem impulso.", "Balançar o tronco."], "ap": ["Abdômen", "Polia alta, ajoelhado", "Oblíquos", "Ajoelhado, corda junto à cabeça.", "Enrole o tronco para baixo e volte.", "Mova a coluna, não o quadril.", "Puxar com os braços."], "ej": ["Abdômen", "Suspenso na barra", "Flexores do quadril", "Pendurado, pernas estendidas.", "Leve os joelhos ao peito e desça.", "Sem balanço.", "Usar impulso."], "pr": ["Abdômen", "Isometria", "Ombros, glúteos", "Antebraços e pontas dos pés no chão.", "Mantenha o corpo alinhado.", "Contraia glúteos.", "Deixar o quadril cair."], "am": ["Abdômen", "Máquina", "Oblíquos", "Sentado, mãos nos apoios.", "Flexione o tronco e volte.", "Expire ao descer.", "Empurrar com os braços."], "ar": ["Abdômen", "No solo", "Flexores do quadril", "Deitado, joelhos flexionados.", "Eleve o quadril em direção ao peito.", "Movimento curto e lento.", "Balançar as pernas."], "pl": ["Abdômen", "Isometria lateral", "Glúteo médio", "De lado, apoiado no antebraço.", "Mantenha o quadril elevado.", "Corpo em linha.", "Girar o tronco."] });
+        function lib() {
+            const n = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = n($('#q').value), g = {};
+            for (const id in G) if (n(D[id][0]).includes(q)) (g[G[id][0]] = g[G[id][0]] || []).push(id);
+            $('#lib').innerHTML = Object.entries(g).map(([k, v]) => `<h3>${k}</h3>` + v.map(id => `<button data-how="${id}">${D[id][0]}<small>${G[id][1]}</small></button>`).join('')).join('') || '<p>Nenhum exercício encontrado.</p>'
+        }
+        $('#q').oninput = lib; lib();
+        document.addEventListener('click', e => {
+            const id = e.target.closest?.('[data-how]')?.dataset.how, c = e.target.dataset?.close; if (c) $('#' + c).close(); if (!id) return;
+            const [g, d, sec, a, m, tip, err] = G[id]; $('#hb').innerHTML = `<h2 id="hn">${D[id][0]}</h2><div id="gif" aria-live="polite"></div><p>${d}</p><p><b>Principal:</b> ${g}<br><b>Secundários:</b> ${sec}<br><b>Equipamento:</b> ${D[id][2]}</p><ol><li><b>Posição inicial:</b> ${a}</li><li><b>Execução:</b> ${m}</li><li><b>Posição final:</b> retorne com controle à posição inicial.</li></ol><p><b>Dica:</b> ${tip}<br><b>Erro comum:</b> ${err}</p>`; $('#how').showModal(); gif(id)
+        });
         /* backup */
-        const msg = t => $('#msg').textContent = t, apply = o => {snap(); localStorage.setItem(KEY, JSON.stringify(o)); location.reload()};
+        $('#xim').onclick = () => $('#xfile').click();
+        $('#xfile').onchange = async e => {
+            const say = t => $('#xmsg').textContent = t;
+            try {
+                const wb = XLSX.read(await e.target.files[0].arrayBuffer()), o = JSON.parse(XLSX.utils.sheet_to_json(wb.Sheets.Dados, { header: 1 }).map(r => r[0]).join(''));
+                if (!valid(o)) throw 0; apply(o)
+            } catch (x) { say('Arquivo inválido: use um Excel exportado pelo Trainly. Nada foi alterado.') } e.target.value = ''
+        };
+        const msg = t => $('#msg').textContent = t, apply = o => { pending = o; $('#cf').showModal() };
+        let pending; $('#cfy').onclick = () => { snap(); try { localStorage.setItem(KEY, JSON.stringify(pending)); location.reload() } catch (e) { msg('Falha ao salvar.') } };
         $('#exp').onclick = async () => {
             const data = JSON.stringify(S), filename = `trainly-backup-${new Date().toISOString().slice(0, 10)}.json`;
             $('#raw').value = data; $('#raw').hidden = false;
-            try {const d = window.claude?.use && await claude.use('downloads'); if (d) await d.save({filename, data}); else {const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type: 'application/json'})); a.download = filename; a.click()} msg('Backup gerado. Se o arquivo não aparecer, copie o texto acima.')} catch (e) {msg('Download cancelado ou bloqueado: copie o texto acima.')}
+            try { const d = window.claude?.use && await claude.use('downloads'); if (d) await d.save({ filename, data }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; a.click() } msg('Backup gerado. Se o arquivo não aparecer, copie o texto acima.') } catch (e) { msg('Download cancelado ou bloqueado: copie o texto acima.') }
         };
         $('#imp').onclick = () => $('#file').click();
-        $('#file').onchange = async e => {try {const o = JSON.parse(await e.target.files[0].text()); if (!valid(o)) throw 0; apply(o)} catch (x) {msg('Arquivo inválido. Nada foi alterado.')} e.target.value = ''};
-        $('#undo').onclick = () => {const o = read(BAK); if (o) apply(o); else msg('Sem cópia anterior.')};
-        addEventListener('storage', e => {const o = e.key == KEY && read(KEY); if (o) {S = o; render()} }); setInterval(tick, 250);
-        render(); tick();
+        $('#file').onchange = async e => { try { const o = JSON.parse(await e.target.files[0].text()); if (!valid(o)) throw 0; apply(o) } catch (x) { msg('Arquivo inválido. Nada foi alterado.') } e.target.value = '' };
+        $('#undo').onclick = () => { const o = read(BAK); if (o) apply(o); else msg('Sem cópia anterior.') };
+        addEventListener('storage', e => { const o = e.key == KEY && read(KEY); if (o) { S = o; render() } }); setInterval(tick, 250);
+        render(); show(view); tick();
     </script>
 </body>
 
-<<<<<<< HEAD
 </html>
-=======
-</html>
->>>>>>> fafc15dcee78b7bdaba4d57c20613616bfcbc446
