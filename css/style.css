@@ -156,12 +156,58 @@ header,
     z-index: 4;
     text-align: center;
     border: 1px solid var(--line);
-    padding: 8px 10px 2px
+    padding: 8px 10px 4px;
+    box-shadow: 0 -12px 0 var(--bg), 0 10px 18px -10px #000a
+}
+
+/* ajustes abertos ou tela baixa: não prende no topo, para não cobrir o treino */
+#timer:has(details[open]) {
+    position: static
+}
+
+@media(max-height:500px) {
+    #timer {
+        position: static
+    }
+}
+
+#tp {
+    height: 4px;
+    margin-top: 6px;
+    border-radius: 4px;
+    background: var(--field);
+    overflow: hidden
+}
+
+#tp i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--blue);
+    transform-origin: left;
+    transform: scaleX(var(--p, 1));
+    transition: transform .25s linear
+}
+
+#timer .row label:not(.ck) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%
+}
+
+#timer .row .ck {
+    width: 100%;
+    text-align: left
 }
 
 #time {
     font: 700 2.8rem/1 var(--num);
-    font-variant-numeric: tabular-nums
+    font-variant-numeric: tabular-nums;
+    min-width: 5ch;
+    margin: auto;
+    white-space: nowrap
 }
 
 #timer .row {
@@ -361,6 +407,12 @@ header,
     padding: 8px 4px
 }
 
+.fields input,
+.fields select {
+    display: block;
+    margin-top: 2px
+}
+
 .fields input {
     text-align: center;
     padding: 8px 4px
@@ -393,7 +445,7 @@ header,
     bottom: 0;
     z-index: 5;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     background: var(--card);
     border-top: 1px solid var(--line);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px))
@@ -419,7 +471,8 @@ dialog {
     max-width: 100vw;
     max-height: 88dvh;
     padding: 18px;
-    overscroll-behavior: contain
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere
 }
 
 dialog::backdrop {
@@ -436,8 +489,19 @@ dialog::backdrop {
 
 form {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: end
+}
+
+form h2 {
+    overflow-wrap: anywhere
+}
+
+form input {
+    display: block;
+    margin-top: 4px;
+    text-align: center
 }
 
 .w {
@@ -451,7 +515,9 @@ form {
 #how>.p {
     position: sticky;
     bottom: 0;
-    width: 100%
+    width: 100%;
+    margin-top: 12px;
+    box-shadow: 0 0 0 8px var(--card)
 }
 
 #gif {
@@ -484,12 +550,14 @@ a,
 
 #end .big {
     display: block;
+    font-size: clamp(1.6rem, 8vw, 2.4rem);
+    white-space: nowrap;
     color: var(--hi)
 }
 
 .kpi {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 12px;
     font-size: .75rem
@@ -573,6 +641,24 @@ th {
     color: var(--warn)
 }
 
+.row:has(>[data-m]) {
+    flex-wrap: nowrap
+}
+
+.row>button[data-m] {
+    flex: 0 0 48px;
+    font-size: 1.4rem;
+    padding: 0
+}
+
+#mon {
+    text-align: center;
+}
+
+#mon::first-letter {
+    text-transform: uppercase
+}
+
 #cal {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -624,8 +710,8 @@ th {
         font-size: .7rem
     }
 
-    .fields>* {
-        grid-column: span 3
+    .fields {
+        gap: 6px
     }
 }
 
@@ -644,4 +730,9 @@ th {
             transform: translateY(24px)
         }
     }
+}
+
+#gif button {
+    width: 100%;
+    margin-top: 6px
 }

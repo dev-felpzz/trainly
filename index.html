@@ -16,22 +16,21 @@
 <body>
     <main>
         <header><span>Progress Lift</span><span class="pill" id="st"></span></header>
-        <nav id="views" aria-label="Seções"><button data-go="home">⌂<br>Início</button><button
+        <nav id="views" aria-label="Seções"><button
                 data-go="treino">▤<br>Treinos</button><button data-go="evo">↗<br>Evolução</button><button
                 data-go="lib">◎<br>Exercícios</button><button data-go="dados">○<br>Perfil</button></nav>
-        <section data-v="home" id="home"></section>
         <section data-v="treino" id="timer">
             <h2>Descanso</h2>
             <div id="time" role="timer">01:30</div>
-            <div class="row"><button class="p" id="go">Iniciar</button><button id="rst">Reiniciar</button><button
-                    onclick="document.getElementById('sh').showModal()">Criar atalho</button>
+            <div id="tp" aria-hidden="true"><i></i></div>
+            <div class="row"><button class="p" id="go">Iniciar</button><button id="rst">Reiniciar</button>
             </div>
+            <div class="row"><label class="ck"><input type="checkbox" id="auto"> Iniciar descanso ao concluir a série</label></div>
             <details>
                 <summary>Ajustes</summary>
                 <div class="row"><label>Descanso (s)<input type="number" id="rest" min="10" max="900" step="5"></label>
-                    <label class="ck"><input type="checkbox" id="auto"> Auto após série</label><label class="ck"><input
-                            type="checkbox" id="rec"> Descanso recomendado</label><label class="ck"><input
-                            type="checkbox" id="ios"> Usar timer do iPhone (atalho “Descanso”)</label>
+                    <label class="ck"><input
+                            type="checkbox" id="rec"> Descanso recomendado</label>
                 </div>
             </details>
         </section>
@@ -117,22 +116,6 @@
     </dialog>
     <dialog id="how" aria-labelledby="hn">
         <div id="hb"></div><button class="p" data-close="how">Fechar</button>
-    </dialog>
-    <dialog id="sh" aria-labelledby="sht">
-        <h2 id="sht">Timer no iPhone</h2>
-        <ol style="text-align:left">
-            <li>Abra o app <b>Atalhos</b> e toque em <b>+</b>.</li>
-            <li>Nomeie o atalho exatamente como <b>Descanso</b>.</li>
-            <li>Toque em <b>Adicionar Ação</b>, busque <b>Iniciar Timer</b> e selecione.</li>
-            <li>Toque no número da duração e escolha a variável <b>Entrada do Atalho</b>.</li>
-            <li>Troque a unidade para <b>segundos</b> e conclua.</li>
-            <li>Volte aqui e toque em <b>Ativar</b> e depois em <b>Testar</b>. Se o iPhone pedir permissão, permita.
-            </li>
-        </ol>
-        <div class="row" style="justify-content:center"><button class="p"
-                onclick="var c=document.getElementById('ios');c.checked=true;c.dispatchEvent(new Event('change'));this.textContent='Ativado'">Ativar</button><a
-                href="shortcuts://run-shortcut?name=Descanso&amp;input=text&amp;text=10" style="color:#4da3ff">Testar
-                (10 s)</a><button data-close="sh">Fechar</button></div>
     </dialog>
     <dialog id="cf">
         <p>Substituir os dados atuais? Uma cópia será guardada.</p>
@@ -228,7 +211,7 @@
             return `<h2>Resumo semanal</h2><p>Últimos 7 dias: ${days.size} dia(s), ${sets} séries efetivas, ${wk[3]} kg de volume, ${prs} PR(s).</p><p>Volume nas últimas 4 semanas (kg)</p><div class="bars">${wk.map(v => `<i style="height:${Math.max(12, v / m * 100)}%">${v}</i>`).join('')}</div>`;
         }
         const oldHtml = () => S.old.length ? '<details><summary>Exercícios anteriores</summary>' + S.old.map(o => `<p><b>${esc(o.name)}</b>. PR ${o.pr.w} kg × ${o.pr.r}<br>${o.hist.map(h => new Date(h.date).toLocaleDateString('pt-BR') + ': ' + h.sets.map(c => c.r + '×' + c.w).join(', ')).join('<br>')}</p>`).join('') + '</details>' : '';
-        let view = 'home';
+        let view = 'treino';
         function show(v) { view = v; document.querySelectorAll('[data-v]').forEach(e => e.classList.toggle('on', e.dataset.v == v)); document.querySelectorAll('[data-go]').forEach(e => e.setAttribute('aria-pressed', e.dataset.go == v)) }
         function evo() {
             const l = Object.keys(S.db).filter(k => S.db[k].hist.length), k = l.includes(S.hx) ? S.hx : l.includes(curId()) ? curId() : l[0];
@@ -262,16 +245,9 @@
             $('#cd').innerHTML = !sel ? '' : `<p><b>${sel}</b></p>` + logs.map(l => `<p>${esc(l.day)}: ${hm(l.start)} às ${hm(l.date)}${l.rate ? ', ' + esc(l.rate) : ''}<br>${esc(l.note || '')}</p>`).join('') + (t[sel] ? t[sel].map(v => `<p>${esc(v)}</p>`).join('') : `<button data-off>${off.includes(sel) ? 'Desmarcar' : 'Marcar'} descanso</button>`)
         }
         function focusMode() { $('#xw').textContent = 'Exportar ' + S.day; $('#wm').textContent = ''; document.body.classList.toggle('focus', !!S.focus); $('#fm').textContent = S.focus ? 'Sair do modo treino' : 'Modo treino'; $('#fm').setAttribute('aria-pressed', !!S.focus); const n = ids()[(S.pos[S.day] || 0) + 1]; $('#nx').textContent = n ? 'Próximo: ' + D[n][0] : 'Último exercício' }
-        const ORDER = ['Push', 'Pull', 'Legs', 'Upper', 'Lower'], MUS = { Push: 'Peito, ombros e tríceps', Pull: 'Costas, bíceps e antebraço', Legs: 'Pernas, ênfase em quadríceps', Upper: 'Parte superior completa', Lower: 'Posteriores e glúteos', 'Abdômen A': 'Abdômen (terça, após Pull)', 'Abdômen B': 'Abdômen (sexta, após Upper)' };
-        function home() {
-            const log = S.log || [], last = log.at(-1), i = ORDER.indexOf([...log].reverse().find(l => ORDER.includes(l.day))?.day), rec = ORDER[(i + 1) % 5], h = new Date().getHours(), dw = new Date().getDay(), ab = dw == 2 ? 'Abdômen A' : dw == 5 ? 'Abdômen B' : '';
-            const all = [...Object.values(S.db), ...S.old], week = new Set(all.flatMap(x => x.hist.filter(v => Date.now() - v.date < 6048e5).map(v => day(v.date)))).size, prs = all.flatMap(x => x.hist.filter(v => v.pr).map(v => ({ n: x.name, d: v.date, t: `${x.pr.w} kg × ${x.pr.r}` }))).sort((a, b) => b.d - a.d).slice(0, 3);
-            $('#home').innerHTML = `<p>${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}. ${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2>${rec}</h2><p>${MUS[rec]}. ${W[rec].split(' ').length} exercícios.</p><button class="p cta" data-start="${rec}">Iniciar treino</button>${ab ? `<button class="cta" data-start="${ab}">${ab}</button>` : ''}
- <p>Último treino: ${last ? `${esc(last.day)}, ${day(last.date)}, ${last.ex.length} exercício(s)` : 'nenhum registrado'}<br>Últimos 7 dias: ${week} dia(s)<br>Depois: ${ORDER[(i + 2) % 5]}</p><p>Recordes recentes: ${prs.map(q => `<br>${esc(q.n)}: ${q.t}`).join('') || 'nenhum ainda'}</p>`
-        }
         const theme = () => document.documentElement.classList.toggle('light', !!S.light);
         function render() {
-            ids().forEach(fit); home(); theme(); cal(); focusMode();
+            ids().forEach(fit); theme(); cal(); focusMode();
             $('#week').innerHTML = weekly(); evo(); banner();
             const x = cur(), d = def(curId());
             $('#tabs').innerHTML = Object.keys(W).map(k => `<button data-day="${k}" aria-pressed="${k == S.day}">${k}</button>`).join('');
@@ -323,8 +299,7 @@
             else if (d.d) { sel = d.d; cal() }
             else if ('off' in d) { const o = S.off = S.off || []; o.includes(sel) ? o.splice(o.indexOf(sel), 1) : o.push(sel); save(); cal() }
         });
-        document.addEventListener('click', e => { const k = e.target.dataset?.start; if (k) { S.day = k; S.pos[k] = 0; S.focus = false; show('treino'); save(); render(); scrollTo(0, 0) } });
-        $('#theme').onclick = () => { S.light = !S.light; theme(); save() };
+                $('#theme').onclick = () => { S.light = !S.light; theme(); save() };
         $('#views').onclick = e => { const v = e.target.closest('button')?.dataset.go; if (v) show(v) };
         $('#hx').onchange = e => { S.hx = e.target.value; evo() };
         const F = $('#f'), el = F.elements;
@@ -348,14 +323,16 @@
 
         /* cronômetro baseado em timestamp; bipe pré-agendado toca em segundo plano */
         let ac, osc;
-        function beep(sec) { try { ac = ac || new AudioContext(); ac.resume(); mute(); osc = ac.createOscillator(); const g = ac.createGain(), t = ac.currentTime + sec; g.gain.setValueAtTime(0, ac.currentTime); for (let i = 0; i < 3; i++) { g.gain.setValueAtTime(.3, t + i * .4); g.gain.setValueAtTime(0, t + i * .4 + .25) } osc.frequency.value = 880; osc.connect(g).connect(ac.destination); osc.start(); osc.stop(t + 1.3) } catch (e) { } }
+        /* 3 bipes pré-agendados; 'playback' toca mesmo no modo silencioso (Safari 16.4+) */
+        function beep(sec) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; ac = ac || new AudioContext(); ac.resume(); mute(); osc = ac.createOscillator(); const g = ac.createGain(), t = ac.currentTime + sec; g.gain.setValueAtTime(0, ac.currentTime); for (let i = 0; i < 3; i++) { g.gain.setValueAtTime(.8, t + i * .6); g.gain.setValueAtTime(0, t + i * .6 + .4) } osc.type = 'square'; osc.frequency.value = 880; osc.connect(g).connect(ac.destination); osc.start(); osc.stop(t + 1.8) } catch (e) { } }
         function mute() { try { osc && osc.stop() } catch (e) { } }
         let lock; const wake = async () => { try { lock = await navigator.wakeLock.request('screen') } catch (e) { } };
-        function start(sec) { wake(); S.end = Date.now() + sec * 1000; S.left = 0; beep(sec); save(); tick(); if (S.ios) location.href = 'shortcuts://run-shortcut?name=Descanso&input=text&text=' + sec }
+        function start(sec) { if (!(S.left > 0)) S.total = sec; wake(); S.end = Date.now() + sec * 1000; S.left = 0; beep(sec); save(); tick(); }
         const dur = () => S.rec ? def(curId()).rest : S.rest;
         function tick() {
+            $('#tp').style.setProperty('--p', $('#timer').classList.contains('done') ? 0 : S.end || S.left ? Math.min(1, Math.max(0, (S.end ? (S.end - Date.now()) / 1000 : S.left) / (S.total || 1))) : 1);
             let s = S.end ? Math.ceil((S.end - Date.now()) / 1000) : (S.left || dur()), over = false;
-            if (S.end && s <= 0) { lock?.release().catch(() => { }); S.end = 0; S.left = 0; over = true; s = 0; save(); navigator.vibrate && navigator.vibrate([300, 100, 300]) }
+            if (S.end && s <= 0) { lock?.release().catch(() => { }); S.end = 0; S.left = 0; over = true; s = 0; save(); navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]) }
             const txt = String(s / 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
             if (over || $('#time').dataset.over != '1' || S.end) { $('#time').textContent = txt; $('#time').dataset.over = over ? '1' : ''; }
             if (over) $('#timer').classList.add('done'); else if (S.end) $('#timer').classList.remove('done');
@@ -368,7 +345,6 @@
         $('#auto').onchange = e => { S.auto = e.target.checked; save() };
         document.addEventListener('visibilitychange', () => { if (!document.hidden && S.end) { wake(); ac?.resume() } tick() });
         document.addEventListener('pointerdown', () => { if (S.end && !ac) beep(Math.max(0, (S.end - Date.now()) / 1000)) });
-        $('#ios').checked = !!S.ios; $('#ios').onchange = e => { S.ios = e.target.checked; save() };
         $('#rec').checked = S.rec; $('#rec').onchange = e => { S.rec = e.target.checked; S.left = 0; save(); tick() };
         /* excel */
         async function excel(only, out) {
@@ -399,26 +375,25 @@
         };
         /* demonstrações: ExerciseDB V1. Só vale nome EXATO; sem correspondência segura, sem GIF (ep, ab) */
         const EN = { "sr": "barbell bench press", "si": "dumbbell incline bench press", "dh": "dumbbell seated shoulder press", "el": "dumbbell lateral raise", "tf": "cable overhead triceps extension (rope attachment)", "pf": "cable bar lateral pulldown", "rc": "barbell bent over row", "ci": "lever seated reverse fly", "rm": "dumbbell hammer curl", "rp": "barbell wrist curl", "ag": "barbell full squat", "tr": "barbell romanian deadlift", "lp": "sled 45° leg press", "ex": "lever leg extension", "fl": "lever lying leg curl", "pe": "lever standing calf raise", "ps": "lever seated calf raise", "pd": "lever seated fly", "tp": "cable pushdown", "rb": "cable seated row", "rd": "barbell curl", "cc": "cable crossover", "elc": "cable lateral raise", "tc": "cable pushdown (with rope attachment)", "pu": "cable one arm pulldown", "en": "dumbbell shrug", "rw": "ez barbell curl", "ri": "dumbbell incline curl", "ep2": "barbell reverse wrist curl", "ad": "lever seated hip adduction", "sm": "lever incline chest press", "pn": "cable lateral pulldown with v-bar", "rt": "cable seated row", "sc": "barbell preacher curl", "fs": "lever seated leg curl", "hk": "sled hack squat", "ab2": "lever seated hip abduction", "ap": "cable kneeling crunch", "ar": "reverse crunch" };
-        const GK = KEY + '-gif', norm = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, ''); let want;
-        async function gif(id) {
-            want = id; const box = $('#gif'), say = t => { if (want == id) box.innerHTML = `<p>${t}</p>` }, name = EN[id];
-            if (!name) return say('Demonstração ainda não disponível para este exercício.');
-            say('Carregando demonstração...'); let c = {}; try { c = JSON.parse(localStorage.getItem(GK)) || {} } catch (e) { }
-            let url = c[id];
-            try {
-                if (!url) {
-                    const a = new AbortController, t = setTimeout(() => a.abort(), 8000), r = await fetch('https://oss.exercisedb.dev/api/v1/exercises?limit=25&name=' + encodeURIComponent(name), { signal: a.signal }); clearTimeout(t); if (!r.ok) throw 0;
-                    url = (await r.json()).data.find(e => norm(e.name) == norm(name))?.gifUrl;
-                    if (!url || !url.startsWith('https://static.exercisedb.dev/')) return say('Demonstração ainda não disponível para este exercício.');
-                    c[id] = url; try { localStorage.setItem(GK, JSON.stringify(c)) } catch (e) { }
-                }
-                if (want != id) return; const img = new Image; img.alt = 'Demonstração: ' + D[id][0];
-                img.onerror = () => say('Não foi possível carregar o GIF. Verifique a conexão.');
-                img.onload = () => { if (want != id) return; box.replaceChildren(img); box.insertAdjacentHTML('beforeend', '<small>Animação: <a href="https://exercisedb.dev" target="_blank" rel="noopener">ExerciseDB / AscendAPI</a></small>') }; img.src = url
-            }
-            catch (e) { say(/claude/.test(location.hostname) ? 'O link do Claude bloqueia conteúdo externo. Use a versão publicada fora dele para ver o GIF.' : 'Demonstração indisponível agora. O treino continua normalmente.') }
-        }
-        /* biblioteca */
+        const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');let want;
+/* associação por exerciseId: o nome exibido não interfere */
+const MAP={"ab":["qx4fgX7","dumbbell single leg split squat"],"pd":["v3xmPAR","lever seated fly"],"tp":["3ZflifB","cable pushdown"],"rb":["fUBheHs","cable seated row"],"rd":["25GPyDY","barbell curl"],"sr":["EIeI8Vf","barbell bench press"],"si":["ns0SIbU","dumbbell incline bench press"],"cc":["0CXGHya","cable cross-over variation"],"dh":["znQUdHY","dumbbell seated shoulder press"],"elc":["goJ6ezq","cable lateral raise"],"tc":["dU605di","cable pushdown (with rope attachment)"],"pf":["eYnzaCm","cable bar lateral pulldown"],"rc":["eZyBC3j","barbell bent over row"],"pu":["U5INZY6","cable one arm pulldown"],"ci":["myfUsKf","lever seated reverse fly"],"en":["NJzBsGJ","dumbbell shrug"],"rw":["6TG6x2w","ez barbell curl"],"ri":["ae9UoXQ","dumbbell incline curl"],"rm":["slDvUAU","dumbbell hammer curl"],"rp":["82LxxkW","barbell wrist curl"],"ep2":["LsZkfU6","barbell reverse wrist curl"],"ag":["qXTaZnJ","barbell full squat"],"ex":["my33uHU","lever leg extension"],"fl":["17lJ1kr","lever lying leg curl"],"ad":["oHsrypV","lever seated hip adduction"],"pe":["ykUOVze","lever standing calf raise"],"sm":["jHAnWmT","lever incline chest press"],"pn":["4c9BhzB","cable lateral pulldown with v-bar"],"rt":["fUBheHs","cable seated row"],"el":["DsgkuIt","dumbbell lateral raise"],"sc":["qOgPVf6","barbell preacher curl"],"tf":["2IxROQ1","cable overhead triceps extension (rope attachment)"],"tr":["wQ2c4XD","barbell romanian deadlift"],"fs":["Zg3XY7P","lever seated leg curl"],"hk":["Qa55kX1","sled hack squat"],"ab2":["CHpahtl","lever seated hip abduction"],"ps":["bOOdeyc","lever seated calf raise"],"ap":["WW95auq","cable kneeling crunch"],"am":["Wgaz7pm","lever seated crunch"],"ar":["nCU1Ekp","reverse crunch"],"lp":["10Z2DXU","sled 45\u00b0 leg press"]};
+const CAND={"tt":[["6CKUx7o","ez bar lying close grip triceps extension behind head"],["h8LFzo9","barbell lying triceps extension skull crusher"]],"ra":[["aaXr7ld","lever t bar row"],["BgljGjd","lever reverse t-bar row"],["nZZZy9m","lever high row"]],"ep":[["qKBpF7I","barbell glute bridge"],["qg2PGl6","barbell glute bridge two legs on bench (male)"]],"tb":[["Y4QlY8z","smith toe raise"]],"ej":[["VEcJRo2","hanging leg hip raise"],["03lzqwk","assisted hanging knee raise"]],"pr":[["VBAWRPG","weighted front plank"]],"pl":[["5VXmnV5","bodyweight incline side plank"],["RKjH6Lt","side bridge v. 2"]]};
+const gid=k=>{const u=S.gif?.[k];return /^[A-Za-z0-9]{7}$/.test(u)?u:MAP[k]?.[0]},gurl=i=>`https://static.exercisedb.dev/media/${i}.gif`;
+const probe=(u,n=2)=>new Promise(res=>{const img=new Image,t=setTimeout(()=>end(null),12000),end=v=>{clearTimeout(t);img.onload=img.onerror=null;v||n<2?res(v):setTimeout(()=>probe(u,1).then(res),800)};img.onload=()=>end(img);img.onerror=()=>end(null);img.src=u});
+const why=()=>/claude/.test(location.hostname)?'O link do Claude bloqueia conteúdo externo. Use o app publicado fora dele.':!navigator.onLine?'Sem conexão. Tente de novo quando voltar.':'O GIF não carregou (falha temporária ou endereço inválido).';
+async function gif(k){want=k;const box=$('#gif'),id=gid(k),c=CAND[k];
+ const pick=c?`<p>${id?'Escolha feita por você.':'Sem correspondência confiável. Veja os candidatos e escolha só se o movimento for o mesmo.'}</p>`+c.map(([i,n])=>`<button data-try="${i}">Ver: ${esc(n)}</button>`).join(''):'';
+ if(!id)return void(box.innerHTML=pick||'<p>Demonstração ainda não disponível.</p>');
+ box.textContent='Carregando demonstração...';await show1(k,id,pick)}
+async function show1(k,id,extra){const img=await probe(gurl(id)),box=$('#gif');if(want!=k)return;
+ if(!img){box.innerHTML=`<p>${why()}</p><button data-again>Tentar de novo</button>`+extra;return}
+ img.alt='Demonstração: '+D[k][0];box.replaceChildren(img);box.insertAdjacentHTML('beforeend','<small>Exercise data by AscendAPI (ExerciseDB V1) - ascendapi.com</small>'+extra)}
+document.addEventListener('click',async e=>{const t=e.target,k=want;
+ if(t.dataset?.try){const i=t.dataset.try;await show1(k,i,`<button class="p" data-use="${i}">É este movimento: usar</button><button data-again>Voltar</button>`)}
+ else if(t.dataset?.use){(S.gif=S.gif||{})[k]=t.dataset.use;save();gif(k)}
+ else if(t.dataset&&'again' in t.dataset)gif(k)});
+/* biblioteca */
         const G = { "sr": ["Peitoral", "Barra, banco reto", "Tríceps, deltoide anterior", "Deitado, pés no chão, barra sobre os ombros, braços estendidos.", "Desça até o meio do peito e empurre até estender.", "Escápulas juntas e apoiadas.", "Quicar a barra no peito."], "si": ["Peitoral", "Halteres, banco inclinado", "Deltoide anterior, tríceps", "Banco a 30°, halteres acima do peito.", "Desça até a linha do peito e suba sem chocar os halteres.", "Punhos sobre os cotovelos.", "Inclinar demais o banco."], "pd": ["Peitoral", "Máquina, adução horizontal", "Deltoide anterior", "Costas apoiadas, braços abertos, cotovelos levemente flexionados.", "Feche à frente do peito e volte controlando.", "Mantenha o ângulo dos cotovelos.", "Abrir além do confortável."], "dh": ["Ombros", "Halteres, empurrada vertical", "Tríceps, trapézio", "Sentado, halteres na altura das orelhas.", "Empurre acima da cabeça e desça devagar.", "Abdômen firme.", "Arquear a lombar."], "el": ["Ombros", "Halteres, braços para o lado", "Trapézio", "Em pé, halteres ao lado do corpo.", "Eleve até a linha dos ombros e desça controlando.", "Conduza pelos cotovelos.", "Usar impulso do tronco."], "ci": ["Ombros", "Máquina, deltoide posterior", "Romboides, trapézio", "Peito no apoio, braços à frente.", "Abra os braços para trás e retorne devagar.", "Ombros longe das orelhas.", "Puxar com as costas e dar impulso."], "pf": ["Costas", "Polia alta, puxada vertical", "Bíceps, romboides", "Sentado, coxas presas, braços estendidos acima.", "Puxe a barra até o alto do peito e estenda de volta.", "Puxe com os cotovelos.", "Puxar atrás da nuca."], "rc": ["Costas", "Barra, tronco inclinado", "Bíceps, lombar", "Joelhos flexionados, tronco inclinado, coluna neutra.", "Puxe a barra ao abdômen e desça até estender.", "Tronco fixo.", "Arredondar a lombar."], "rb": ["Costas", "Polia baixa, puxada horizontal", "Bíceps, deltoide posterior", "Sentado, pés apoiados, braços estendidos.", "Puxe ao abdômen e volte controlando.", "Peito aberto.", "Balançar o tronco."], "rd": ["Bíceps", "Barra, cotovelos fixos", "Antebraços", "Em pé, braços estendidos, palmas para cima.", "Flexione os cotovelos e desça devagar.", "Cotovelos junto ao corpo.", "Jogar o quadril."], "rm": ["Bíceps", "Halteres, pegada neutra", "Braquiorradial", "Em pé, palmas voltadas uma para a outra.", "Flexione sem girar os punhos e desça.", "Desça até estender.", "Balançar os ombros."], "rp": ["Antebraços", "Barra, só os punhos", "Flexores dos dedos", "Sentado, antebraços nas coxas, palmas para cima.", "Flexione os punhos e retorne.", "Amplitude confortável.", "Mover os cotovelos."], "tp": ["Tríceps", "Polia alta, empurrar para baixo", "Antebraços", "Em pé, cotovelos ao lado do tronco, flexionados.", "Estenda os cotovelos e volte devagar.", "Só o antebraço se move.", "Abrir os cotovelos."], "tf": ["Tríceps", "Polia, braços acima da cabeça", "Ancôneo", "De costas para a polia, mãos atrás da cabeça.", "Estenda os braços e retorne alongando.", "Cotovelos apontados à frente.", "Arquear a lombar."], "ag": ["Quadríceps", "Barra nas costas", "Glúteos, lombar, abdômen", "Em pé, barra no trapézio, pés na largura dos ombros.", "Sente para baixo até onde mantiver a coluna neutra e suba.", "Joelhos na direção dos pés.", "Calcanhar sair do chão."], "lp": ["Quadríceps", "Máquina, empurrar plataforma", "Glúteos, posteriores", "Sentado, lombar apoiada, pés na plataforma.", "Flexione os joelhos e empurre sem travar.", "Controle a descida.", "Tirar o quadril do banco."], "ex": ["Quadríceps", "Máquina, extensão de joelho", "Sem secundário relevante", "Sentado, joelho alinhado ao eixo, rolo sobre o tornozelo.", "Estenda as pernas e desça devagar.", "Pausa curta no topo.", "Chutar com impulso."], "ab": ["Quadríceps", "Halteres, uma perna no banco", "Glúteos, adutores", "Pé de trás no banco, halteres ao lado.", "Desça o joelho de trás e suba pela perna da frente.", "Passada longa o bastante.", "Joelho cair para dentro."], "tr": ["Posteriores", "Barra, dobrar o quadril", "Glúteos, lombar", "Em pé, barra nas coxas, joelhos semiflexionados.", "Leve o quadril para trás até alongar e retorne.", "Barra rente às pernas.", "Arredondar as costas."], "fl": ["Posteriores", "Máquina deitada", "Panturrilhas", "De bruços, rolo acima do calcanhar.", "Flexione os joelhos e estenda devagar.", "Quadril apoiado.", "Levantar o quadril."], "ep": ["Glúteos", "Barra sobre o quadril", "Posteriores", "Costas no banco, barra no quadril, pés no chão.", "Eleve até alinhar tronco e coxas e desça.", "Queixo recolhido.", "Hiperestender a lombar."], "pe": ["Panturrilhas", "Máquina, joelhos estendidos", "Sóleo", "Ponta dos pés na base, calcanhares livres.", "Desça alongando e suba na ponta dos pés.", "Pausa em cima e embaixo.", "Repetições curtas."], "ps": ["Panturrilhas", "Máquina sentado, joelhos a 90°", "Gastrocnêmio", "Sentado, apoio sobre as coxas, pontas na base.", "Desça os calcanhares e eleve ao máximo.", "Movimento lento.", "Quicar embaixo."] };
         Object.assign(G, { "cc": ["Peito", "Polia alta", "Deltoide anterior", "Um pé à frente, braços abertos.", "Aproxime as mãos num arco e volte.", "Cotovelos levemente flexionados.", "Transformar em supino."], "elc": ["Ombros", "Polia baixa, um braço", "Trapézio", "De lado para a polia.", "Eleve até o ombro e desça.", "Conduza pelo cotovelo.", "Inclinar o tronco."], "tt": ["Tríceps", "Barra W, deitado", "Ancôneo", "Deitado, braços estendidos.", "Flexione os cotovelos até perto da testa e estenda.", "Braços parados.", "Abrir os cotovelos."], "tc": ["Tríceps", "Polia alta com corda", "Antebraços", "Cotovelos junto ao tronco.", "Estenda, afastando a corda no final.", "Só o antebraço se move.", "Jogar o corpo."], "ra": ["Costas", "Máquina, peito apoiado", "Bíceps", "Peito no apoio, braços estendidos.", "Puxe os cotovelos para trás e volte.", "Peito sempre apoiado.", "Encolher os ombros."], "pu": ["Costas", "Polia, um braço", "Bíceps", "Braço estendido acima.", "Puxe o cotovelo até o quadril e volte.", "Comece pelo lado mais fraco.", "Girar o tronco."], "en": ["Trapézio e deltoide posterior", "Halteres ao lado", "Antebraços", "Em pé, braços estendidos.", "Eleve os ombros e desça.", "Pausa no topo.", "Girar os ombros."], "rw": ["Bíceps", "Barra W, em pé", "Antebraços", "Braços estendidos.", "Flexione os cotovelos e desça.", "Cotovelos fixos.", "Usar o quadril."], "ri": ["Bíceps", "Banco inclinado", "Antebraços", "Braços pendentes atrás do tronco.", "Flexione sem mover os ombros.", "Desça até estender.", "Levar os cotovelos à frente."], "ep2": ["Antebraço", "Barra, palmas para baixo", "Extensores", "Antebraços apoiados.", "Estenda os punhos e retorne.", "Carga leve.", "Mover os cotovelos."], "ad": ["Adutores e abdutores", "Máquina, fechar pernas", "Glúteos", "Sentado, pernas afastadas.", "Feche as coxas e volte.", "Controle a volta.", "Bater os pesos."], "tb": ["Panturrilhas e tibial", "Calcanhares no chão", "Sem secundário relevante", "Costas na parede.", "Eleve a ponta dos pés e desça.", "Amplitude completa.", "Dobrar o quadril."], "sm": ["Peito", "Máquina inclinada", "Tríceps, ombros", "Pegadas na altura do peito superior.", "Empurre e volte.", "Escápulas apoiadas.", "Travar com impacto."], "pn": ["Costas", "Polia alta, palmas frente a frente", "Bíceps", "Braços estendidos acima.", "Puxe até o peito e estenda.", "Cotovelos para baixo.", "Deitar o tronco."], "rt": ["Costas", "Polia baixa, triângulo", "Bíceps", "Sentado, braços estendidos.", "Puxe ao abdômen e volte.", "Peito aberto.", "Balançar."], "sc": ["Bíceps", "Banco Scott", "Antebraços", "Braços apoiados, estendidos sem travar.", "Flexione e desça devagar.", "Axilas no apoio.", "Soltar o peso embaixo."], "fs": ["Posteriores e glúteos", "Máquina sentado", "Panturrilhas", "Sentado, rolo atrás do tornozelo.", "Flexione os joelhos e volte.", "Quadril no banco.", "Levantar o quadril."], "hk": ["Quadríceps", "Máquina hack", "Glúteos", "Costas apoiadas, pés na plataforma.", "Desça com controle e empurre.", "Joelhos na direção dos pés.", "Tirar a lombar do apoio."], "ab2": ["Adutores e abdutores", "Máquina, abrir pernas", "Glúteo médio", "Sentado, pernas juntas.", "Afaste as coxas e volte.", "Sem impulso.", "Balançar o tronco."], "ap": ["Abdômen", "Polia alta, ajoelhado", "Oblíquos", "Ajoelhado, corda junto à cabeça.", "Enrole o tronco para baixo e volte.", "Mova a coluna, não o quadril.", "Puxar com os braços."], "ej": ["Abdômen", "Suspenso na barra", "Flexores do quadril", "Pendurado, pernas estendidas.", "Leve os joelhos ao peito e desça.", "Sem balanço.", "Usar impulso."], "pr": ["Abdômen", "Isometria", "Ombros, glúteos", "Antebraços e pontas dos pés no chão.", "Mantenha o corpo alinhado.", "Contraia glúteos.", "Deixar o quadril cair."], "am": ["Abdômen", "Máquina", "Oblíquos", "Sentado, mãos nos apoios.", "Flexione o tronco e volte.", "Expire ao descer.", "Empurrar com os braços."], "ar": ["Abdômen", "No solo", "Flexores do quadril", "Deitado, joelhos flexionados.", "Eleve o quadril em direção ao peito.", "Movimento curto e lento.", "Balançar as pernas."], "pl": ["Abdômen", "Isometria lateral", "Glúteo médio", "De lado, apoiado no antebraço.", "Mantenha o quadril elevado.", "Corpo em linha.", "Girar o tronco."] });
         function lib() {
